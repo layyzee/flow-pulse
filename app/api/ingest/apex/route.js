@@ -1,28 +1,53 @@
 import { NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 
+async function fetchApexBase() {
+  const candidates = process.env.VERCEL
+    ? ['https://apex-agile.vercel.app']
+    : ['http://127.0.0.1:3004', 'https://apex-agile.vercel.app'];
+
+  for (const base of candidates) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+      const res = await fetch(`${base}/api/issues`, { signal: controller.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const issuesPayload = await res.json();
+        const verRes = await fetch(`${base}/api/fix-versions`).catch(() => null);
+        const verPayload = verRes && verRes.ok ? await verRes.json() : { versions: [] };
+        return { base, issuesPayload, verPayload };
+      }
+    } catch {
+      // try next candidate
+    }
+  }
+  return null;
+}
+
+function mapApexStage(statusName = '', statusCategory = '') {
+  const name = statusName.toLowerCase();
+  const cat = statusCategory.toLowerCase();
+  if (cat === 'done' || name.includes('done') || name.includes('closed')) return 'done';
+  if (name.includes('qa') || name.includes('test')) return 'qa';
+  if (name.includes('review')) return 'in_review';
+  if (cat === 'in_progress' || name.includes('progress')) return 'in_progress';
+  return 'todo';
+}
+
 export async function POST() {
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3000);
-
-    const [issuesRes, versionsRes] = await Promise.all([
-      fetch('http://127.0.0.1:3004/api/issues', { signal: controller.signal }),
-      fetch('http://127.0.0.1:3004/api/fix-versions', { signal: controller.signal }),
-    ]);
-    clearTimeout(timer);
-
-    if (!issuesRes.ok) {
+    const fetched = await fetchApexBase();
+    if (!fetched) {
       return NextResponse.json({
         synced: false,
-        message: 'Apex Agile responded with an error on port 3004.',
+        message: 'Could not reach Apex Agile locally (:3004) or on Vercel.',
       });
     }
 
-    const issuesData = await issuesRes.json();
-    const versionsData = versionsRes.ok ? await versionsRes.json() : [];
-    const issues = Array.isArray(issuesData) ? issuesData : issuesData.issues || [];
-    const versions = Array.isArray(versionsData) ? versionsData : versionsData.versions || [];
+    const { base, issuesPayload, verPayload } = fetched;
+    const issues = Array.isArray(issuesPayload) ? issuesPayload : issuesPayload.issues || [];
+    const versions = Array.isArray(verPayload) ? verPayload : verPayload.versions || [];
 
     const db = getDb();
     const upsertWork = db.prepare(`
@@ -32,44 +57,67 @@ export async function POST() {
       ) VALUES (?, ?, ?, 'apex_agile', ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
+    const squadRotation = ['sq-payments', 'sq-onboarding', 'sq-mobile', 'sq-openbank', 'sq-settle'];
     const now = new Date().toISOString();
     let count = 0;
-    for (const iss of issues.slice(0, 40)) {
-      const stageMap = {
-        Done: 'done',
-        QA: 'qa',
-        Review: 'in_review',
-        'In Progress': 'in_progress',
-      };
-      const stage = stageMap[iss.status] || 'todo';
-      const cat = iss.type === 'bug' ? 'bug_incident' : iss.type === 'task' ? 'tech_debt' : 'feature';
+
+    for (let i = 0; i < Math.min(issues.length, 40); i++) {
+      const iss = issues[i];
+      const stage = mapApexStage(iss.status_name || iss.status, iss.status_category);
+      const type = String(iss.type || '').toLowerCase();
+      const cat = type === 'bug' ? 'bug_incident' : type === 'task' ? 'tech_debt' : 'feature';
+      const sqId = squadRotation[i % squadRotation.length];
+
       upsertWork.run(
         `apex-${iss.id}`,
-        'sq-payments',
-        iss.key || `APEX-${iss.id}`,
+        sqId,
+        iss.key || `BFSI-${iss.id}`,
         iss.title || 'Synced Apex Issue',
         cat,
         stage,
-        iss.blocked ? 1 : 0,
-        8,
-        stage === 'qa' || stage === 'in_review' ? 24 : 6,
+        iss.is_blocked ? 1 : 0,
+        (iss.story_points || 3) * 3,
+        stage === 'qa' || stage === 'in_review' ? 28 : 6,
         iss.updated_at || now,
         iss.created_at || now,
-        stage === 'done' ? now : null
+        stage === 'done' ? (iss.updated_at || now) : null
       );
       count++;
     }
 
+    const upsertDeploy = db.prepare(`
+      INSERT OR REPLACE INTO deployments (
+        id, squad_id, service, version, pr_id, status, lead_time_hours, deployed_at
+      ) VALUES (?, ?, ?, ?, NULL, 'healthy', ?, ?)
+    `);
+
+    let depCount = 0;
+    for (const v of versions) {
+      if (v.status === 'released' || v.release_date) {
+        upsertDeploy.run(
+          `apex-rel-${v.id}`,
+          'sq-payments',
+          'apex-bfsi-gateway',
+          v.name || 'v2.4.0',
+          48,
+          v.release_date ? new Date(v.release_date).toISOString() : now
+        );
+        depCount++;
+      }
+    }
+
+    const sourceLabel = base.includes('127.0.0.1') ? 'Local :3004' : 'apex-agile.vercel.app';
     return NextResponse.json({
       synced: true,
+      source: sourceLabel,
       issuesCount: count,
-      versionsCount: versions.length,
-      message: `Synced ${count} issues from Apex Agile (:3004).`,
+      versionsCount: depCount,
+      message: `Synced ${count} issues and ${depCount} releases from Apex Agile (${sourceLabel}).`,
     });
-  } catch {
+  } catch (err) {
     return NextResponse.json({
       synced: false,
-      message: 'Apex Agile is not running on http://127.0.0.1:3004. Start it first to sync live issues.',
+      message: `Apex Agile sync failed: ${err.message}`,
     });
   }
 }

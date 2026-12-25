@@ -19,7 +19,7 @@ export function FlowRadar() {
   const { cycleStages, totalStageHours, flowEfficiency, activeWip, wipLimit, agingWip, riskyPrs } = flow;
 
   const stages = [
-    { key: 'in_progress', label: 'Coding', hours: cycleStages.codingHours, color: 'bg-indigo-500' },
+    { key: 'in_progress', label: 'Coding', hours: cycleStages.codingHours, color: 'bg-teal-500' },
     { key: 'in_review', label: 'Pickup Wait', hours: cycleStages.pickupHours, color: 'bg-amber-500' },
     { key: 'in_review', label: 'Review Time', hours: cycleStages.reviewHours, color: 'bg-rose-500' },
     { key: 'qa', label: 'Deploy / QA', hours: cycleStages.deployHours, color: 'bg-emerald-500' },
@@ -121,7 +121,7 @@ export function FlowRadar() {
           </div>
 
           <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-white/5 overflow-hidden">
-            <div style={{ width: `${flowEfficiency}%` }} className="h-full bg-[#4f46e5]" />
+            <div style={{ width: `${flowEfficiency}%` }} className="h-full bg-[#0d9488]" />
           </div>
         </div>
       </section>
@@ -146,7 +146,7 @@ export function FlowRadar() {
                 onClick={() => setStageFilter(key)}
                 className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
                   stageFilter === key
-                    ? 'bg-[#4f46e5] text-white'
+                    ? 'bg-[#0d9488] text-white'
                     : 'bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10'
                 }`}
               >
@@ -174,7 +174,7 @@ export function FlowRadar() {
                   onClick={() => setSelectedItem({ kind: 'ticket', ...item })}
                   className="cursor-pointer hover:bg-[#f8fafc] dark:hover:bg-white/5"
                 >
-                  <td className="px-6 py-3 font-mono font-medium text-[#4f46e5] dark:text-indigo-400">{item.id}</td>
+                  <td className="px-6 py-3 font-mono font-medium text-[#0d9488] dark:text-teal-400">{item.id}</td>
                   <td className="px-4 py-3 font-medium">{item.title}</td>
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{item.squad}</td>
                   <td className="px-4 py-3">
@@ -227,7 +227,7 @@ export function FlowRadar() {
                   onClick={() => setSelectedItem({ kind: 'pr', ...pr })}
                   className="cursor-pointer hover:bg-[#f8fafc] dark:hover:bg-white/5"
                 >
-                  <td className="px-6 py-3 font-mono font-medium text-[#4f46e5] dark:text-indigo-400">#{pr.prNumber}</td>
+                  <td className="px-6 py-3 font-mono font-medium text-[#0d9488] dark:text-teal-400">#{pr.prNumber}</td>
                   <td className="px-4 py-3 font-medium">{pr.title}</td>
                   <td className="px-4 py-3 font-mono text-slate-500">{pr.repo}</td>
                   <td className="px-4 py-3 text-right">{pr.linesChanged} LOC</td>

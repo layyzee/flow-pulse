@@ -67,10 +67,10 @@ export function AppShell({ title, children }) {
           <div className="h-14 px-4 flex items-center justify-between border-b border-[#e2e8f0] dark:border-white/10">
             {!collapsed && (
               <div className="flex items-center gap-2">
-                <span className="h-6 w-6 rounded bg-[#4f46e5] text-white text-xs font-semibold flex items-center justify-center">
-                  FP
-                </span>
-                <span className="font-semibold tracking-tight text-sm">FlowPulse</span>
+                <svg className="w-5 h-5 text-[#0d9488] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+                <span className="font-display font-semibold tracking-tight text-sm">FlowPulse</span>
               </div>
             )}
             <button
@@ -92,7 +92,7 @@ export function AppShell({ title, children }) {
                   href={item.href}
                   className={`flex items-center gap-2.5 px-2.5 py-2 rounded text-[13px] font-medium transition-colors ${
                     active
-                      ? 'bg-[#4f46e5]/10 text-[#4f46e5] dark:text-indigo-400'
+                      ? 'bg-[#0d9488]/10 text-[#0d9488] dark:text-teal-400'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-slate-100'
                   }`}
                 >
@@ -118,10 +118,10 @@ export function AppShell({ title, children }) {
               className="flex items-center justify-between px-2.5 py-1.5 rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-white/5 text-xs"
             >
               <span className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                <span className={`h-2 w-2 rounded-full ${isLocal ? 'bg-emerald-500' : 'bg-indigo-500'}`} />
+                <span className={`h-2 w-2 rounded-full ${isLocal ? 'bg-emerald-500' : 'bg-teal-500'}`} />
                 {isLocal ? 'Apex Agile :3004' : 'Vercel Demo'}
               </span>
-              <span className={`text-[11px] font-medium ${isLocal ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}`}>
+              <span className={`text-[11px] font-medium ${isLocal ? 'text-emerald-600 dark:text-emerald-400' : 'text-teal-600 dark:text-teal-400'}`}>
                 {isLocal ? 'Ready' : 'Live'}
               </span>
             </Link>
@@ -144,7 +144,7 @@ export function AppShell({ title, children }) {
               aria-label="Select Squad"
               value={squadId}
               onChange={(e) => setSquadId(e.target.value)}
-              className="h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#09090b] text-xs font-medium whitespace-nowrap focus:outline-none focus:border-[#4f46e5]"
+              className="h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#09090b] text-xs font-medium whitespace-nowrap focus:outline-none focus:border-[#0d9488]"
             >
               <option value="all">All {data?.meta?.totalSquads || 10} ART Squads</option>
               {(data?.squads || []).map((s) => (
@@ -172,7 +172,7 @@ export function AppShell({ title, children }) {
 
             <button
               onClick={openExecutiveBrief}
-              className="h-8 px-3 rounded bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-medium whitespace-nowrap inline-flex items-center gap-1.5 transition-colors"
+              className="h-8 px-3 rounded bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-medium whitespace-nowrap inline-flex items-center gap-1.5 transition-colors"
             >
               <FileText className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Export Executive Brief</span>
@@ -208,7 +208,7 @@ export function AppShell({ title, children }) {
               </button>
               <button
                 onClick={copyBrief}
-                className="h-8 px-3 rounded bg-[#4f46e5] text-white text-xs font-medium inline-flex items-center gap-1.5"
+                className="h-8 px-3 rounded bg-[#0d9488] text-white text-xs font-medium inline-flex items-center gap-1.5"
               >
                 {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? 'Copied' : 'Copy Markdown'}

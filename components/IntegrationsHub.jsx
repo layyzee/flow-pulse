@@ -90,7 +90,7 @@ export function IntegrationsHub() {
   return (
     <div className="space-y-6">
       {statusMsg && (
-        <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/5 px-4 py-3 text-xs font-medium text-indigo-700 dark:text-indigo-300">
+        <div className="rounded-lg border border-teal-500/30 bg-teal-500/5 px-4 py-3 text-xs font-medium text-teal-700 dark:text-teal-300">
           {statusMsg}
         </div>
       )}
@@ -101,7 +101,7 @@ export function IntegrationsHub() {
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
-                <Server className="w-4 h-4 text-[#4f46e5]" /> Apex Agile
+                <Server className="w-4 h-4 text-[#0d9488]" /> Apex Agile
               </span>
               <span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                 Live Sync
@@ -114,7 +114,7 @@ export function IntegrationsHub() {
           <button
             disabled={busy}
             onClick={syncApex}
-            className="h-8 px-3 rounded bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+            className="h-8 px-3 rounded bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Sync Now
           </button>
@@ -135,7 +135,7 @@ export function IntegrationsHub() {
               value={repo}
               onChange={(e) => setRepo(e.target.value)}
               placeholder="owner/repo"
-              className="w-full h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-[#09090b] text-xs font-mono focus:outline-none focus:border-[#4f46e5]"
+              className="w-full h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-[#09090b] text-xs font-mono focus:outline-none focus:border-[#0d9488]"
             />
             <div className="flex flex-wrap gap-1.5">
               {['vercel/next.js', 'shadcn-ui/ui', 'layyzee/apex-agile'].map((preset) => (
@@ -163,7 +163,7 @@ export function IntegrationsHub() {
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold">BFSI / ART Seed</span>
-              <span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-500/10 text-indigo-700 dark:text-indigo-400">
+              <span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-medium bg-teal-500/10 text-teal-700 dark:text-teal-400">
                 10 Squads • 12W
               </span>
             </div>
@@ -194,11 +194,11 @@ export function IntegrationsHub() {
               value={newRule}
               onChange={(e) => setNewRule(e.target.value)}
               placeholder="New working agreement..."
-              className="h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-[#09090b] text-xs focus:outline-none focus:border-[#4f46e5]"
+              className="h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-[#09090b] text-xs focus:outline-none focus:border-[#0d9488]"
             />
             <button
               type="submit"
-              className="h-8 px-3 rounded bg-[#4f46e5] text-white text-xs font-medium inline-flex items-center gap-1"
+              className="h-8 px-3 rounded bg-[#0d9488] text-white text-xs font-medium inline-flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" /> Add
             </button>

@@ -76,7 +76,7 @@ export function CoachingSimulator() {
   return (
     <div className="space-y-6">
       <div className="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] px-5 py-3.5 flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
-        <Sparkles className="w-4 h-4 text-[#4f46e5] shrink-0" />
+        <Sparkles className="w-4 h-4 text-[#0d9488] shrink-0" />
         <span>Simulate process changes (PR Review SLA, WIP Caps, Story Splitting) before proposing them in your Sprint Retrospective.</span>
       </div>
 
@@ -97,7 +97,7 @@ export function CoachingSimulator() {
             <div>
               <div className="flex justify-between text-xs mb-2">
                 <span className="font-medium">Target PR Pickup SLA</span>
-                <span className="font-mono text-[#4f46e5] dark:text-indigo-400">
+                <span className="font-mono text-[#0d9488] dark:text-teal-400">
                   {base.pickupHours}h &rarr; {targetPickupH}h
                 </span>
               </div>
@@ -107,14 +107,14 @@ export function CoachingSimulator() {
                 max={36}
                 value={targetPickupH}
                 onChange={(e) => { setTargetPickupH(Number(e.target.value)); setActivePreset(null); }}
-                className="w-full accent-[#4f46e5]"
+                className="w-full accent-[#0d9488]"
               />
             </div>
 
             <div>
               <div className="flex justify-between text-xs mb-2">
                 <span className="font-medium">Squad WIP Limit Cap</span>
-                <span className="font-mono text-[#4f46e5] dark:text-indigo-400">
+                <span className="font-mono text-[#0d9488] dark:text-teal-400">
                   {data?.flow?.activeWip || 12} &rarr; {wipCap} items
                 </span>
               </div>
@@ -124,14 +124,14 @@ export function CoachingSimulator() {
                 max={16}
                 value={wipCap}
                 onChange={(e) => { setWipCap(Number(e.target.value)); setActivePreset(null); }}
-                className="w-full accent-[#4f46e5]"
+                className="w-full accent-[#0d9488]"
               />
             </div>
 
             <div>
               <div className="flex justify-between text-xs mb-2">
                 <span className="font-medium">Batch / PR Size Reduction</span>
-                <span className="font-mono text-[#4f46e5] dark:text-indigo-400">-{prSizeReduction}% LOC</span>
+                <span className="font-mono text-[#0d9488] dark:text-teal-400">-{prSizeReduction}% LOC</span>
               </div>
               <input
                 type="range"
@@ -140,7 +140,7 @@ export function CoachingSimulator() {
                 step={5}
                 value={prSizeReduction}
                 onChange={(e) => { setPrSizeReduction(Number(e.target.value)); setActivePreset(null); }}
-                className="w-full accent-[#4f46e5]"
+                className="w-full accent-[#0d9488]"
               />
             </div>
           </div>
@@ -162,7 +162,7 @@ export function CoachingSimulator() {
             <div className="p-4 rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-white/5">
               <div className="text-xs text-slate-500">Flow Efficiency</div>
               <div className="text-2xl font-semibold mt-1 tabular-nums">{simEff}%</div>
-              <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-indigo-500/10 text-indigo-700 dark:text-indigo-400">
+              <span className="inline-block mt-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-teal-500/10 text-teal-700 dark:text-teal-400">
                 +{simEff - baseEff} pts gain
               </span>
             </div>
@@ -190,13 +190,13 @@ export function CoachingSimulator() {
               </div>
               <div>
                 <div className="flex justify-between mb-1">
-                  <span className="font-medium text-[#4f46e5] dark:text-indigo-400">Simulated Target</span>
+                  <span className="font-medium text-[#0d9488] dark:text-teal-400">Simulated Target</span>
                   <span className="font-semibold">{simTotal}h</span>
                 </div>
                 <div className="h-3 rounded bg-slate-200 dark:bg-white/10 w-full overflow-hidden">
                   <div
                     style={{ width: `${Math.min(100, Math.round((simTotal / Math.max(1, baseTotal)) * 100))}%` }}
-                    className="h-full bg-[#4f46e5] transition-all duration-150"
+                    className="h-full bg-[#0d9488] transition-all duration-150"
                   />
                 </div>
               </div>
@@ -216,7 +216,7 @@ export function CoachingSimulator() {
               onClick={card.apply}
               className={`text-left rounded-lg border p-5 space-y-2 transition-colors ${
                 isApplied
-                  ? 'border-[#4f46e5] bg-indigo-50/40 dark:bg-indigo-500/10'
+                  ? 'border-[#0d9488] bg-teal-50/40 dark:bg-teal-500/10'
                   : 'border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] hover:border-slate-300 dark:hover:border-white/20'
               }`}
             >
@@ -225,7 +225,7 @@ export function CoachingSimulator() {
                   {card.impact}
                 </span>
                 {isApplied && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4f46e5] dark:text-indigo-400">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0d9488] dark:text-teal-400">
                     <Check className="w-3 h-3" /> Applied
                   </span>
                 )}

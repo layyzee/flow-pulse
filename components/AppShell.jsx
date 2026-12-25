@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Activity,
   BarChart3,
@@ -30,6 +30,11 @@ export function AppShell({ title, children }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [isLocal, setIsLocal] = useState(true);
+
+  useEffect(() => {
+    setIsLocal(['localhost', '127.0.0.1'].includes(window.location.hostname));
+  }, []);
   const {
     squadId,
     setSquadId,
@@ -113,10 +118,12 @@ export function AppShell({ title, children }) {
               className="flex items-center justify-between px-2.5 py-1.5 rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-white/5 text-xs"
             >
               <span className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                Apex Agile :3004
+                <span className={`h-2 w-2 rounded-full ${isLocal ? 'bg-emerald-500' : 'bg-indigo-500'}`} />
+                {isLocal ? 'Apex Agile :3004' : 'Vercel Demo'}
               </span>
-              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">Ready</span>
+              <span className={`text-[11px] font-medium ${isLocal ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400'}`}>
+                {isLocal ? 'Ready' : 'Live'}
+              </span>
             </Link>
           )}
         </div>

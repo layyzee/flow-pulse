@@ -8,6 +8,11 @@ export async function POST(request) {
       resetDbSeed();
       return NextResponse.json({ ok: true, message: 'Demo dataset reset to 10 ART squads.' });
     }
+    if (body?.action === 'delete' && body?.id) {
+      const db = getDb();
+      db.prepare('DELETE FROM working_agreements WHERE id = ?').run(String(body.id));
+      return NextResponse.json({ ok: true });
+    }
 
     const title = String(body?.title || '').trim();
     const metricKey = String(body?.metric_key || 'avg_pickup_hours');

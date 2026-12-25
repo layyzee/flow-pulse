@@ -101,14 +101,14 @@ export function IntegrationsHub() {
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
-                <Server className="w-4 h-4 text-[#4f46e5]" /> Apex Agile (:3004)
+                <Server className="w-4 h-4 text-[#4f46e5]" /> Apex Agile
               </span>
               <span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
-                Local Bridge
+                Live Sync
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Pulls live sprints, issues, and blocked flags directly from your local Apex Agile instance.
+              Pulls live sprints, issues, blocked flags, and releases from Apex Agile (:3004 or Vercel).
             </p>
           </div>
           <button

@@ -7,13 +7,13 @@
   --border-subtle: #e2e8f0;
   --text-primary: #0f172a;
   --text-muted: #64748b;
-  --accent-primary: #4f46e5;
-  --accent-emerald: #10b981;
+  --accent-primary: #0d9488;
+  --accent-emerald: #0f766e;
 }
 
 .dark {
   --bg-canvas: #09090b;
-  --bg-surface: #11131b;
+  --bg-surface: #0f172a;
   --border-subtle: rgba(255, 255, 255, 0.1);
   --text-primary: #f8fafc;
   --text-muted: #94a3b8;
@@ -22,7 +22,12 @@
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif;
 }
 
 .tabular-nums {

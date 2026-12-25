@@ -6,12 +6,12 @@ import { useTelemetry } from './TelemetryProvider';
 
 const TIER_STYLES = {
   ELITE: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-  HIGH: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400',
+  HIGH: 'bg-teal-500/10 text-teal-700 dark:text-teal-400',
   MEDIUM: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
   LOW: 'bg-rose-500/10 text-rose-700 dark:text-rose-400',
 };
 
-function Sparkline({ values, color = '#4f46e5' }) {
+function Sparkline({ values, color = '#0d9488' }) {
   const max = Math.max(...values, 1);
   const points = values
     .map((v, i) => {
@@ -55,7 +55,7 @@ export function DoraScorecard() {
       tier: dora.tiers.dfTier,
       sub: `${data.meta.healthyDeploys} healthy deploys`,
       spark: timeline.map((t) => t.healthy),
-      color: '#4f46e5',
+      color: '#0d9488',
     },
     {
       label: 'Lead Time for Changes',
@@ -63,7 +63,7 @@ export function DoraScorecard() {
       tier: dora.tiers.ltTier,
       sub: 'Median commit to prod',
       spark: timeline.map((t, i) => Math.max(1, 6 - (i % 3) + (t.failed ? 1 : 0))),
-      color: '#4f46e5',
+      color: '#0d9488',
     },
     {
       label: 'Change Failure Rate',
@@ -124,7 +124,7 @@ export function DoraScorecard() {
             </div>
             <div className="flex items-center gap-3 text-xs text-slate-500">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-[#4f46e5]" /> Healthy
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#0d9488]" /> Healthy
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-sm bg-rose-500" /> Rolled Back
@@ -157,10 +157,10 @@ export function DoraScorecard() {
                     )}
                     <div
                       style={{ height: `${Math.max(8, hPct)}%` }}
-                      className="w-full rounded-t-sm bg-[#4f46e5] group-hover:bg-[#4338ca]"
+                      className="w-full rounded-t-sm bg-[#0d9488] group-hover:bg-[#0f766e]"
                     />
                   </div>
-                  <span className={`text-[11px] tabular-nums ${active ? 'font-semibold text-[#4f46e5]' : 'text-slate-500'}`}>
+                  <span className={`text-[11px] tabular-nums ${active ? 'font-semibold text-[#0d9488]' : 'text-slate-500'}`}>
                     {t.week}
                   </span>
                 </div>
@@ -175,13 +175,13 @@ export function DoraScorecard() {
             <h2 className="text-sm font-semibold mb-1">Investment Mix</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Completed work allocation</p>
             <div className="h-3 w-full rounded-full overflow-hidden flex bg-slate-100 dark:bg-white/5">
-              <div title={`Features: ${investmentMix.feature}%`} style={{ width: `${investmentMix.feature}%` }} className="bg-[#4f46e5]" />
+              <div title={`Features: ${investmentMix.feature}%`} style={{ width: `${investmentMix.feature}%` }} className="bg-[#0d9488]" />
               <div title={`Tech Debt: ${investmentMix.tech_debt}%`} style={{ width: `${investmentMix.tech_debt}%` }} className="bg-emerald-500" />
               <div title={`Bugs/Incidents: ${investmentMix.bug_incident}%`} style={{ width: `${investmentMix.bug_incident}%` }} className="bg-amber-500" />
             </div>
             <div className="flex flex-wrap gap-4 mt-3 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#4f46e5]" /> Features {investmentMix.feature}%
+                <span className="w-2 h-2 rounded-full bg-[#0d9488]" /> Features {investmentMix.feature}%
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500" /> Tech Debt {investmentMix.tech_debt}%
@@ -198,7 +198,7 @@ export function DoraScorecard() {
               {squadBreakdown.length > 6 && (
                 <button
                   onClick={() => setShowAllSquads(!showAllSquads)}
-                  className="text-[11px] font-medium text-[#4f46e5] dark:text-indigo-400 hover:underline"
+                  className="text-[11px] font-medium text-[#0d9488] dark:text-teal-400 hover:underline"
                 >
                   {showAllSquads ? 'Top 6' : `All ${squadBreakdown.length}`}
                 </button>
@@ -222,7 +222,7 @@ export function DoraScorecard() {
                       onClick={() => setSquadId(selected ? 'all' : sq.id)}
                       className={`cursor-pointer transition-colors ${
                         selected
-                          ? 'bg-indigo-50/70 dark:bg-indigo-500/10'
+                          ? 'bg-teal-50/70 dark:bg-teal-500/10'
                           : 'hover:bg-[#f8fafc] dark:hover:bg-white/5'
                       }`}
                     >
@@ -268,7 +268,7 @@ export function DoraScorecard() {
                   onClick={() => setSelectedDeploy(d)}
                   className="cursor-pointer hover:bg-[#f8fafc] dark:hover:bg-white/5"
                 >
-                  <td className="px-6 py-3 font-medium text-[#4f46e5] dark:text-indigo-400">{d.service}</td>
+                  <td className="px-6 py-3 font-medium text-[#0d9488] dark:text-teal-400">{d.service}</td>
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">{d.squad}</td>
                   <td className="px-4 py-3 font-mono text-slate-600 dark:text-slate-300">{d.version}</td>
                   <td className="px-4 py-3">

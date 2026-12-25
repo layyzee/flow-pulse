@@ -18,6 +18,32 @@ function corsHeaders(request) {
   };
 }
 
+async function resolveGroqModel(apiKey) {
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/models', {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+    if (!res.ok) return 'llama-3.1-8b-instant';
+    const data = await res.json();
+    const ids = (data?.data || []).map((m) => m.id).filter(Boolean);
+    const preferred = [
+      'llama-3.3-70b-versatile',
+      'llama-3.1-8b-instant',
+      'openai/gpt-oss-120b',
+      'openai/gpt-oss-20b',
+      'qwen/qwen3-32b',
+      'gemma2-9b-it',
+    ];
+    for (const p of preferred) {
+      if (ids.includes(p)) return p;
+    }
+    const chatModel = ids.find((id) => !id.includes('whisper') && !id.includes('guard') && !id.includes('tts'));
+    return chatModel || 'llama-3.1-8b-instant';
+  } catch {
+    return 'llama-3.1-8b-instant';
+  }
+}
+
 export async function OPTIONS(request) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(request) });
 }
@@ -44,6 +70,8 @@ export async function POST(request) {
       );
     }
 
+    const model = await resolveGroqModel(apiKey);
+
     const systemPrompt = [
       'You are a Principal Agile Delivery Lead & QA Architect.',
       'Analyze the user requirement and return ONLY valid JSON with these exact keys:',
@@ -68,7 +96,7 @@ export async function POST(request) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model,
         temperature: 0.2,
         response_format: { type: 'json_object' },
         messages: [
@@ -91,7 +119,7 @@ export async function POST(request) {
     const parsed = JSON.parse(content);
 
     return NextResponse.json(
-      { aiUsed: true, model: 'llama-3.3-70b-versatile (Groq)', result: parsed },
+      { aiUsed: true, model: `${model} (Groq)`, result: parsed },
       { status: 200, headers }
     );
   } catch (err) {

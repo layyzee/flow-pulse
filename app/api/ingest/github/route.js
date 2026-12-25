@@ -10,9 +10,10 @@ export async function POST(request) {
     }
 
     const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'FlowPulse-Telemetry' };
-    const [pullsRes, relRes] = await Promise.all([
+    const [pullsRes, relRes, commitsRes] = await Promise.all([
       fetch(`https://api.github.com/repos/${repo}/pulls?state=all&per_page=15`, { headers }),
       fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, { headers }),
+      fetch(`https://api.github.com/repos/${repo}/commits?per_page=10`, { headers }),
     ]);
 
     if (!pullsRes.ok) {
@@ -24,6 +25,7 @@ export async function POST(request) {
 
     const pulls = await pullsRes.json();
     const releases = relRes.ok ? await relRes.json() : [];
+    const commits = commitsRes.ok ? await commitsRes.json() : [];
 
     const db = getDb();
     const upsertPR = db.prepare(`
@@ -77,7 +79,8 @@ export async function POST(request) {
       repo,
       prsCount: prCount,
       releasesCount: relCount,
-      message: `Fetched ${prCount} PRs and ${relCount} releases from ${repo}.`,
+      commitsCount: Array.isArray(commits) ? commits.length : 0,
+      message: `Synced ${prCount} PRs, ${relCount} releases, and ${Array.isArray(commits) ? commits.length : 0} recent commits from ${repo}.`,
     });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });

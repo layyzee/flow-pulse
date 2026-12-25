@@ -1,12 +1,19 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckCircle2, GitBranch, Plus, RefreshCw, Server, XCircle } from 'lucide-react';
+import { CheckCircle2, GitBranch, Plus, RefreshCw, Server, Trash2, XCircle } from 'lucide-react';
 import { useTelemetry } from './TelemetryProvider';
+
+const METRIC_UNITS = {
+  avg_pickup_hours: 'h',
+  active_wip: ' items',
+  cfr_percent: '%',
+  mttr_minutes: 'm',
+};
 
 export function IntegrationsHub() {
   const { data, refresh } = useTelemetry();
-  const [repo, setRepo] = useState('layyzee/apex-agile');
+  const [repo, setRepo] = useState('vercel/next.js');
   const [statusMsg, setStatusMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [newRule, setNewRule] = useState('');
@@ -24,14 +31,14 @@ export function IntegrationsHub() {
     }
   };
 
-  const fetchGithub = async () => {
+  const fetchGithub = async (targetRepo = repo) => {
     setBusy(true);
     setStatusMsg('');
     try {
       const res = await fetch('/api/ingest/github', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ repo }),
+        body: JSON.stringify({ repo: targetRepo }),
       });
       const json = await res.json();
       setStatusMsg(json.message || json.error || 'GitHub fetch complete.');
@@ -69,6 +76,15 @@ export function IntegrationsHub() {
     await refresh();
   };
 
+  const deleteAgreement = async (id) => {
+    await fetch('/api/agreements', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'delete', id }),
+    });
+    await refresh();
+  };
+
   const agreements = data?.agreements || [];
 
   return (
@@ -83,11 +99,11 @@ export function IntegrationsHub() {
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 flex flex-col justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
                 <Server className="w-4 h-4 text-[#4f46e5]" /> Apex Agile (:3004)
               </span>
-              <span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                 Local Bridge
               </span>
             </div>
@@ -106,7 +122,7 @@ export function IntegrationsHub() {
 
         <div className="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 flex flex-col justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-sm font-semibold">
                 <GitBranch className="w-4 h-4" /> Public GitHub Repo
               </span>
@@ -121,11 +137,23 @@ export function IntegrationsHub() {
               placeholder="owner/repo"
               className="w-full h-8 px-2.5 rounded border border-[#e2e8f0] dark:border-white/10 bg-[#f8fafc] dark:bg-[#09090b] text-xs font-mono focus:outline-none focus:border-[#4f46e5]"
             />
+            <div className="flex flex-wrap gap-1.5">
+              {['vercel/next.js', 'shadcn-ui/ui', 'layyzee/apex-agile'].map((preset) => (
+                <button
+                  type="button"
+                  key={preset}
+                  onClick={() => setRepo(preset)}
+                  className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10"
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
           </div>
           <button
             disabled={busy}
-            onClick={fetchGithub}
-            className="h-8 px-3 rounded border border-[#e2e8f0] dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-medium disabled:opacity-50"
+            onClick={() => fetchGithub(repo)}
+            className="h-8 px-3 rounded border border-[#e2e8f0] dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-medium whitespace-nowrap disabled:opacity-50"
           >
             Fetch Live Telemetry
           </button>
@@ -133,9 +161,9 @@ export function IntegrationsHub() {
 
         <div className="rounded-lg border border-[#e2e8f0] dark:border-white/10 bg-white dark:bg-[#11131b] p-5 flex flex-col justify-between gap-4">
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold">BFSI / ART Seed</span>
-              <span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+              <span className="shrink-0 whitespace-nowrap px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-500/10 text-indigo-700 dark:text-indigo-400">
                 10 Squads • 12W
               </span>
             </div>
@@ -146,7 +174,7 @@ export function IntegrationsHub() {
           <button
             disabled={busy}
             onClick={resetSeed}
-            className="h-8 px-3 rounded border border-[#e2e8f0] dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-medium disabled:opacity-50"
+            className="h-8 px-3 rounded border border-[#e2e8f0] dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5 text-xs font-medium whitespace-nowrap disabled:opacity-50"
           >
             Reset Demo Dataset
           </button>
@@ -183,28 +211,41 @@ export function IntegrationsHub() {
               <th className="text-left px-6 py-2.5 font-medium">Agreement Rule</th>
               <th className="text-right px-4 py-2.5 font-medium">Target</th>
               <th className="text-right px-4 py-2.5 font-medium">Current Actual</th>
-              <th className="text-right px-6 py-2.5 font-medium">Status</th>
+              <th className="text-right px-4 py-2.5 font-medium">Status</th>
+              <th className="text-right px-6 py-2.5 font-medium">Remove</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 dark:divide-white/5 tabular-nums">
-            {agreements.map((ag) => (
-              <tr key={ag.id} className="hover:bg-[#f8fafc] dark:hover:bg-white/5">
-                <td className="px-6 py-3 font-medium">{ag.title}</td>
-                <td className="px-4 py-3 text-right font-mono text-slate-500">&le; {ag.target_value}</td>
-                <td className="px-4 py-3 text-right font-semibold">{ag.actual}</td>
-                <td className="px-6 py-3 text-right">
-                  {ag.met ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium">
-                      <CheckCircle2 className="w-3 h-3" /> Met
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/10 text-rose-600 dark:text-rose-400 font-medium">
-                      <XCircle className="w-3 h-3" /> Breached
-                    </span>
-                  )}
-                </td>
-              </tr>
-            ))}
+            {agreements.map((ag) => {
+              const unit = METRIC_UNITS[ag.metric_key] || '';
+              return (
+                <tr key={ag.id} className="hover:bg-[#f8fafc] dark:hover:bg-white/5">
+                  <td className="px-6 py-3 font-medium">{ag.title}</td>
+                  <td className="px-4 py-3 text-right font-mono text-slate-500">&le; {ag.target_value}{unit}</td>
+                  <td className="px-4 py-3 text-right font-semibold">{ag.actual}{unit}</td>
+                  <td className="px-4 py-3 text-right">
+                    {ag.met ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium">
+                        <CheckCircle2 className="w-3 h-3" /> Met
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-400 font-medium">
+                        <XCircle className="w-3 h-3" /> Breached
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-6 py-3 text-right">
+                    <button
+                      onClick={() => deleteAgreement(ag.id)}
+                      aria-label="Delete agreement"
+                      className="p-1 rounded hover:bg-slate-100 dark:hover:bg-white/10 text-slate-400 hover:text-rose-600"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </section>

@@ -1,21 +1,34 @@
 import { NextResponse } from 'next/server';
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, x-groq-key',
-};
+const ALLOWED_ORIGINS = new Set([
+  'https://layyzee.github.io',
+  'https://flow-pulse-one.vercel.app',
+  'http://localhost:3005',
+  'http://127.0.0.1:3005',
+]);
 
-export async function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
+function corsHeaders(request) {
+  const origin = request.headers.get('origin') || '';
+  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : 'https://layyzee.github.io';
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, x-groq-key',
+    Vary: 'Origin',
+  };
+}
+
+export async function OPTIONS(request) {
+  return new NextResponse(null, { status: 204, headers: corsHeaders(request) });
 }
 
 export async function POST(request) {
+  const headers = corsHeaders(request);
   try {
     const body = await request.json();
-    const requirement = String(body?.requirement || '').trim();
+    const requirement = String(body?.requirement || '').trim().slice(0, 2000);
     if (!requirement) {
-      return NextResponse.json({ error: 'Requirement text is required' }, { status: 400, headers: CORS_HEADERS });
+      return NextResponse.json({ error: 'Requirement text is required' }, { status: 400, headers });
     }
 
     const headerKey = request.headers.get('x-groq-key');
@@ -27,7 +40,7 @@ export async function POST(request) {
           aiUsed: false,
           reason: 'GROQ_API_KEY not configured on server. Add it in Vercel Env Vars or paste your free Groq key in SpecForge.',
         },
-        { status: 200, headers: CORS_HEADERS }
+        { status: 200, headers }
       );
     }
 
@@ -69,7 +82,7 @@ export async function POST(request) {
       const errText = await groqRes.text();
       return NextResponse.json(
         { aiUsed: false, reason: `Groq API error (${groqRes.status}): ${errText.slice(0, 140)}` },
-        { status: 200, headers: CORS_HEADERS }
+        { status: 200, headers }
       );
     }
 
@@ -79,12 +92,12 @@ export async function POST(request) {
 
     return NextResponse.json(
       { aiUsed: true, model: 'llama-3.3-70b-versatile (Groq)', result: parsed },
-      { status: 200, headers: CORS_HEADERS }
+      { status: 200, headers }
     );
   } catch (err) {
     return NextResponse.json(
       { aiUsed: false, reason: `AI refine failed: ${err.message}` },
-      { status: 200, headers: CORS_HEADERS }
+      { status: 200, headers }
     );
   }
 }

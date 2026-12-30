@@ -1,1224 +1,1025 @@
 <!doctype html>
-<html lang="en-GB">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
-<title>Flow Pulse — DORA &amp; flow metrics</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="description" content="Flow Pulse — find the wait in your delivery flow. DORA metrics, stage-by-stage lead time and working agreements, with honest data provenance.">
+<meta property="og:title" content="Flow Pulse — find the wait in your delivery flow">
+<meta property="og:description" content="DORA metrics and stage-by-stage lead time that name the bottleneck first. Sample data labelled; your CSV never leaves your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://flow-pulse-one.vercel.app">
+<meta property="og:image" content="https://flow-pulse-one.vercel.app/og.svg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Flow Pulse — find the wait in your delivery flow</title>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f6f5; --panel:#ffffff; --panel2:#eef2f0; --ink:#14201c; --muted:#5b6b65; --faint:#84948d;
-  --line:#dde5e1; --line2:#c9d5cf; --accent:#0b7a5c; --accent-ink:#075f47; --accent-soft:#e2f2ec;
-  --amber:#b45309; --amber-soft:#fdf0dd; --red:#b42318; --red-soft:#fdecea; --blue:#175cd3; --blue-soft:#e7eefc;
-  --shadow:0 1px 2px rgba(20,32,28,.06),0 4px 16px rgba(20,32,28,.05);
-  --radius:12px; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --bg:#f7f6f2; --surface:#fffefa; --surface2:#efeee8; --ink:#191917; --muted:#65655e; --faint:#8a8a81;
+  --line:#e3e1d8; --line2:#d4d2c7; --accent:#0e6b5c; --accent-ink:#fff; --amber:#b45309; --amber-bg:#fdf3e3;
+  --red:#b3261e; --red-bg:#fbeae8; --green:#2e7d46; --green-bg:#e9f4ec;
+  --c-coding:#5d7d9c; --c-pickup:#d97706; --c-review:#0e7a67; --c-deploy:#4c7a57;
+  --c-feat:#3d6e8f; --c-plat:#7a6a9c; --c-bug:#b3543f; --c-unplan:#c08a1e;
+  --shadow:0 18px 50px rgba(25,25,20,.14); --radius:14px; --side:268px;
+  color-scheme:light;
 }
-html[data-theme="dark"]{
-  --bg:#0c1210; --panel:#141c19; --panel2:#1a2420; --ink:#e8efec; --muted:#b3c4bb; --faint:#93a89d;
-  --line:#2b3a33; --line2:#3d5046; --accent:#2fbf94; --accent-ink:#5fd7b4; --accent-soft:#123128;
-  --amber:#ffb25e; --amber-soft:#3a2a12; --red:#ff9a8f; --red-soft:#361713; --blue:#7aa7f5; --blue-soft:#16263f;
-  --shadow:none;
+[data-theme="dark"]{
+  --bg:#000; --surface:#0b0b0b; --surface2:#161616; --ink:#f2f2ee; --muted:#a3a39b; --faint:#74746c;
+  --line:#232320; --line2:#33332e; --accent:#2ea88f; --accent-ink:#04120e; --amber:#e8a13c; --amber-bg:#241a08;
+  --red:#f08a82; --red-bg:#2a100e; --green:#7cc793; --green-bg:#0d2113;
+  --c-coding:#7ea3c4; --c-pickup:#e89a2e; --c-review:#2ea88f; --c-deploy:#7ab086;
+  --c-feat:#6d9ec2; --c-plat:#a794c9; --c-bug:#d98a73; --c-unplan:#ddb04e;
+  --shadow:0 18px 50px rgba(0,0,0,.7); color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Public Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-button,select,input{font:inherit;color:inherit}
-button{cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"General Sans",system-ui,-apple-system,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;min-height:36px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
-.mono{font-family:var(--mono)}
-/* layout */
-.shell{display:grid;grid-template-columns:216px 1fr;min-height:100dvh}
-.side{border-right:1px solid var(--line);background:var(--panel);padding:18px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100dvh}
-.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 16px}
-.brand .mark{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;flex:none}
-.brand b{font-size:16px;letter-spacing:-.01em}
-.brand small{display:block;color:var(--muted);font-size:11.5px;font-weight:500}
-.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:8px;color:var(--muted);font-weight:600;font-size:14px;min-height:38px}
-.nav button svg{flex:none}
-.nav button:hover{background:var(--panel2);color:var(--ink)}
-.nav button[aria-current="page"]{background:var(--accent-soft);color:var(--accent-ink)}
-.side .foot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}
-.themeBtn{display:flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-weight:600;font-size:13px;color:var(--muted);min-height:38px}
-.themeBtn:hover{color:var(--ink);border-color:var(--line2)}
-.srcNote{font-size:11.5px;color:var(--faint);line-height:1.45;padding:0 4px}
-main{padding:22px 26px 90px;max-width:1180px;width:100%;margin:0 auto;min-width:0}
-.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:6px}
-h1{font-size:23px;letter-spacing:-.02em;margin:0}
-.sub{color:var(--muted);font-size:13.5px;margin:3px 0 0;max-width:640px}
-.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.filters label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-select{background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-weight:600;font-size:13.5px;min-height:38px}
-.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;font-size:13.5px;min-height:38px}
-html[data-theme="dark"] .btn{color:#06231a}
-.btn:hover{filter:brightness(1.07)}
-.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line2)}
-.btn:disabled{opacity:.55;cursor:wait}
-.provBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 18px;padding:10px 12px;background:var(--amber-soft);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);border-radius:10px;font-size:13px}
-.provBar b{color:var(--amber)}
-.badge{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:99px;white-space:nowrap}
-.badge.seed{background:var(--amber-soft);color:var(--amber)}
-.badge.live{background:var(--accent-soft);color:var(--accent-ink)}
-.badge.off{background:var(--panel2);color:var(--muted)}
-.badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
-/* cards */
-.grid{display:grid;gap:14px}
-.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);min-width:0}
-.card h3{margin:0;font-size:13px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:6px 8px;flex-wrap:wrap}
-.metric{font-size:32px;font-weight:800;letter-spacing:-.03em;margin:8px 0 0;font-variant-numeric:tabular-nums}
-.metric small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0}
-.delta{font-size:12.5px;font-weight:700;margin-top:4px}
-.delta.good{color:var(--accent-ink)} .delta.bad{color:var(--red)} .delta.flat{color:var(--muted)}
-.delta span{color:var(--faint);font-weight:500}
-.band{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}
-.bandTrack{flex:1;height:5px;border-radius:99px;background:var(--panel2);position:relative;overflow:hidden}
-.bandFill{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--accent)}
-.bandFill.mid{background:var(--amber)} .bandFill.low{background:var(--red)}
-.def{font-size:12px;color:var(--faint);margin-top:8px;line-height:1.45}
-.sectionHead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin:26px 0 12px}
-.sectionHead h2{font-size:16.5px;letter-spacing:-.01em;margin:0}
-.sectionHead p{margin:0;color:var(--muted);font-size:13px}
-/* charts */
-.chartWrap{overflow:hidden}
-.chartWrap svg{width:100%;height:auto;display:block}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);font-weight:600;margin-top:8px}
-.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
-.mixBar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:12px 0 10px}
-.mixBar div{min-width:2px}
-.mixList{display:grid;gap:6px;font-size:13px}
-.mixList .row{display:flex;align-items:center;gap:8px}
-.mixList i{width:10px;height:10px;border-radius:3px;flex:none}
-.mixList .n{flex:1;color:var(--muted);font-weight:600}
-.mixList .v{font-family:var(--mono);font-weight:600}
-/* table */
-.tblWrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}
-th:first-child,td:first-child{text-align:left}
-td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);font-size:13px}
-td:first-child{font-family:inherit;font-weight:700}
-td small{display:block;color:var(--faint);font-weight:500;font-family:inherit}
-tr:last-child td{border-bottom:0}
-tr.total td{font-weight:700;background:var(--panel2)}
-/* simulator */
-.simGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.sliderRow{padding:12px 0;border-bottom:1px solid var(--line)}
-.sliderRow:last-child{border-bottom:0}
-.sliderRow .lab{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:13.5px}
-.sliderRow .lab output{font-family:var(--mono);color:var(--accent-ink)}
-.sliderRow p{margin:3px 0 8px;color:var(--muted);font-size:12.5px}
-input[type=range]{width:100%;accent-color:var(--accent);min-height:32px}
-.projRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px}
-.projRow:last-child{border-bottom:0}
-.projRow .k{color:var(--muted);font-weight:600}
-.projRow .vals{font-family:var(--mono);text-align:right}
-.projRow .vals b{font-size:16px}
-.projRow .arrow{color:var(--faint);margin:0 4px}
-.assump{font-size:12.5px;color:var(--muted);line-height:1.65}
-.assump code{font-family:var(--mono);background:var(--panel2);padding:1px 5px;border-radius:5px;font-size:11.5px;color:var(--ink)}
-.assump ul{margin:8px 0;padding-left:18px}
-/* integrations */
-.intGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.intHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.intHead h3{font-size:15px;color:var(--ink)}
-.intHead p{margin:4px 0 0;color:var(--muted);font-size:13px}
-.repoForm{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
-.repoForm input{flex:1;min-width:180px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-family:var(--mono);font-size:13px;min-height:38px}
-.kv{display:grid;grid-template-columns:1fr auto;gap:7px 14px;font-size:13.5px;margin-top:12px}
-.kv dt{color:var(--muted);font-weight:600} .kv dd{margin:0;font-family:var(--mono);font-weight:600;text-align:right}
-.err{background:var(--red-soft);color:var(--red);border-radius:8px;padding:10px 12px;font-size:13px;font-weight:600;margin-top:12px}
-.note{font-size:12.5px;color:var(--faint);margin-top:12px;line-height:1.55}
-/* skeleton */
-.skel{border-radius:var(--radius);background:linear-gradient(100deg,var(--panel2) 40%,var(--line) 50%,var(--panel2) 60%);background-size:200% 100%;animation:sh 1.1s infinite linear;min-height:132px}
-@keyframes sh{to{background-position:-200% 0}}
-@media (prefers-reduced-motion:reduce){.skel{animation:none}html{scroll-behavior:auto}}
-/* toast + modal */
-.toast{position:fixed;left:50%;transform:translate(-50%,16px);bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:10px;font-weight:700;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);max-width:min(640px,94vw);width:100%;padding:0;box-shadow:0 24px 60px rgba(0,0,0,.25)}
-dialog::backdrop{background:rgba(8,14,12,.5)}
-.dlgBody{padding:20px}
-.dlgBody h2{margin:0 0 4px;font-size:17px}
-.dlgBody pre{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px;font-family:var(--mono);font-size:12px;line-height:1.6;white-space:pre-wrap;max-height:46dvh;overflow:auto}
-.dlgActions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
-.view{display:none}.view.on{display:block}
-.bottomNav{display:none}
-@media(max-width:1020px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr 1fr}}
-@media(max-width:820px){
-  .shell{grid-template-columns:1fr}
-  .side{display:none}
-  main{padding:16px 14px 110px}
-  .g2,.g3,.simGrid,.intGrid{grid-template-columns:1fr}
-  .metric{font-size:27px}
-  .bottomNav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);z-index:50;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-  .bottomNav button{background:none;border:0;padding:8px 1px 7px;display:grid;justify-items:center;gap:2px;font-size:10px;font-weight:700;color:var(--muted);min-height:52px;min-width:0;overflow:hidden;white-space:nowrap}
-  .bottomNav button[aria-current="page"]{color:var(--accent-ink)}
-  .mobBrand{display:flex!important}
-}
-.mobBrand{display:none;align-items:center;justify-content:space-between;margin-bottom:14px}
-.mobBrand .l{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px}
-.mobBrand .mark{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center}
+kbd,code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78em}
+kbd{border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--muted);background:var(--surface)}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em}
+p{margin:0}
+.muted{color:var(--muted)} .small{font-size:13px} .tiny{font-size:12px;color:var(--faint)}
+svg.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-/* deep polish */
-.badge.user{background:var(--blue-soft);color:var(--blue)}
-.provBar:has(.badge.user){background:var(--blue-soft);border-color:color-mix(in srgb,var(--blue) 35%,transparent)}
-.provBar:has(.badge.user) b{color:var(--blue)}
-.kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 5px;background:var(--panel2);color:var(--muted)}
-.cmdBtn{display:flex;align-items:center;gap:8px;width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--muted);font-weight:600;font-size:13px;min-height:38px;margin-bottom:10px}
-.cmdBtn:hover{color:var(--ink);border-color:var(--line2)} .cmdBtn .kbd{margin-left:auto}
-.card.clickable{cursor:pointer} .card.clickable:hover{border-color:var(--line2)}
-.card .drillHint{font-size:11.5px;font-weight:700;color:var(--accent-ink);margin-top:10px}
-.tierSeg{display:flex;gap:3px;margin-top:10px}
-.tierSeg span{flex:1;text-align:center;font-size:10px;font-weight:700;letter-spacing:.03em;padding:4px 2px;border-radius:6px;background:var(--panel2);color:var(--faint);text-transform:uppercase}
-.tierSeg span.on{background:var(--accent);color:#fff}
-html[data-theme="dark"] .tierSeg span.on{color:#06231a}
-.tierSeg span.on.mid{background:var(--amber);color:#fff} .tierSeg span.on.low{background:var(--red);color:#fff}
-.srcNote2{font-size:11.5px;color:var(--faint);margin-top:8px;line-height:1.5}
-.alertList{display:grid;gap:8px;margin-top:12px}
-.alertRow{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:13.5px}
-.alertRow .sev{flex:none;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:99px}
-.sev.high{background:var(--red-soft);color:var(--red)} .sev.med{background:var(--amber-soft);color:var(--amber)} .sev.ok{background:var(--accent-soft);color:var(--accent-ink)}
-.alertRow p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
-.emptyState{text-align:center;padding:26px 16px;color:var(--muted)} .emptyState b{color:var(--ink);display:block;font-size:15px;margin-bottom:4px}
-.targetGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
-.targetRow{border:1px solid var(--line);border-radius:10px;padding:12px}
-.targetRow .tHead{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700;font-size:13.5px}
-.status{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:99px;white-space:nowrap}
-.status.met{background:var(--accent-soft);color:var(--accent-ink)} .status.risk{background:var(--amber-soft);color:var(--amber)} .status.breach{background:var(--red-soft);color:var(--red)}
-.targetRow .tVals{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:9px;font-size:13px;color:var(--muted)}
-.targetRow input{width:76px;background:var(--panel2);border:1px solid var(--line2);border-radius:7px;padding:6px 8px;font-family:var(--mono);font-weight:600;min-height:34px}
-.targetRow .now{font-family:var(--mono);font-weight:700;color:var(--ink)}
-.radarWrap{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:18px;align-items:center;margin-top:8px}
-.cmpBars{display:grid;gap:12px}
-.cmpRow{font-size:12.5px} .cmpRow .lab{display:flex;justify-content:space-between;font-weight:700;margin-bottom:5px}
-.cmpTrack{height:9px;border-radius:99px;background:var(--panel2);overflow:hidden} .cmpFill{height:100%;border-radius:99px}
-.squadCards{display:none}
-.csvBox{border:1.5px dashed var(--line2);border-radius:10px;padding:16px;margin-top:14px;text-align:center;color:var(--muted);font-size:13.5px}
-.csvBox.drag{border-color:var(--accent);background:var(--accent-soft)}
-.csvBox code{font-family:var(--mono);font-size:11.5px;background:var(--panel2);padding:1px 5px;border-radius:5px}
-.drawerWrap{position:fixed;inset:0;z-index:70;display:none}
-.drawerWrap.open{display:block}
-.drawerScrim{position:absolute;inset:0;background:rgba(8,14,12,.45)}
-.drawer{position:absolute;top:0;right:0;bottom:0;width:min(480px,94vw);background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:20px;box-shadow:-18px 0 50px rgba(0,0,0,.2)}
-.drawer h2{margin:0;font-size:19px;letter-spacing:-.01em} .drawer .big{font-size:36px;font-weight:800;letter-spacing:-.03em;margin:10px 0 2px}
-.drawer table{min-width:0} .drawer td,.drawer th{padding:8px 8px}
-.iconBtn{background:none;border:1px solid var(--line2);border-radius:8px;width:36px;height:36px;font-size:16px;color:var(--muted);flex:none}
-.paletteDlg{max-width:min(560px,94vw)} .paletteDlg input{width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:16px 18px;font-size:16px;outline:none;color:var(--ink)}
-.paletteList{max-height:52dvh;overflow:auto;padding:8px}
-.paletteList button{display:flex;width:100%;gap:10px;align-items:center;text-align:left;background:none;border:0;border-radius:8px;padding:10px 12px;font-weight:600;font-size:14px;color:var(--ink)}
-.paletteList button small{color:var(--faint);font-weight:500;margin-left:auto;text-align:right}
-.paletteList button.sel{background:var(--accent-soft);color:var(--accent-ink)}
-.shortcutGrid{display:grid;grid-template-columns:1fr auto;gap:10px 18px;font-size:14px;margin-top:14px}
-#printBrief{display:none}
-@media(max-width:820px){.targetGrid,.radarWrap{grid-template-columns:1fr}}
-@media(max-width:640px){
-  .tblWrap{display:none} .squadCards{display:grid;gap:12px;margin-top:14px}
-  .squadCard{border:1px solid var(--line);border-radius:10px;padding:14px}
-  .squadCard h4{margin:0 0 2px;font-size:15px} .squadCard .dom{color:var(--muted);font-size:12.5px;margin-bottom:10px}
-  .squadCard .kv{margin-top:0}
-  .drawer{width:100vw;border-left:0;padding:16px 14px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .filters .btn,.filters select{min-height:40px}
+/* ---------- sidebar ---------- */
+#sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px 14px;z-index:40;transition:width .28s cubic-bezier(.4,0,.2,1),transform .28s cubic-bezier(.4,0,.2,1);overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px 16px;white-space:nowrap}
+.brand .mark{width:30px;height:30px;flex:none;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center}
+.brand .mark svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand b{font-size:16px;letter-spacing:-.02em}
+.ws{margin:0 2px 16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;white-space:nowrap;overflow:hidden}
+.ws b{display:block;font-size:13.5px;font-weight:600;text-overflow:ellipsis;overflow:hidden}
+.ws span{font-size:12px;color:var(--muted)}
+nav{display:flex;flex-direction:column;gap:2px}
+.navlabel{font-size:11.5px;color:var(--faint);padding:10px 10px 5px;white-space:nowrap}
+.navitem{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:8px 10px;border-radius:9px;color:var(--muted);font-weight:500;white-space:nowrap;transition:background .15s,color .15s}
+.navitem:hover{background:var(--surface2);color:var(--ink)}
+.navitem.on{background:var(--surface2);color:var(--ink)}
+.navitem .lbl{flex:1;overflow:hidden}
+.navitem kbd{opacity:0;transition:opacity .15s}
+.navitem:hover kbd{opacity:1}
+.sidefoot{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:2px}
+body.collapsed{--side:66px}
+body.collapsed .brand b,body.collapsed .ws,body.collapsed .navlabel,body.collapsed .navitem .lbl,body.collapsed .navitem kbd{display:none}
+body.collapsed .navitem{justify-content:center;padding:9px 0}
+body.collapsed .brand{justify-content:center;padding-left:0;padding-right:0}
+#scrim{display:none}
+main{margin-left:var(--side);transition:margin .28s cubic-bezier(.4,0,.2,1);min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:30px 36px 72px}
+
+/* ---------- topbar ---------- */
+#topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:12px 36px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+#topbar .crumb{font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+#topbar .spacer{flex:1}
+.searchbtn{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:0 12px;color:var(--muted);font-size:13.5px;min-width:210px}
+.searchbtn:hover{border-color:var(--line2);color:var(--ink)}
+.searchbtn .spacer{flex:1}
+.iconbtn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);background:var(--surface);border-radius:10px;color:var(--muted)}
+.iconbtn:hover{color:var(--ink);border-color:var(--line2)}
+#menubtn{display:none}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:3px;gap:2px}
+.seg button{padding:4px 13px;border-radius:7px;color:var(--muted);font-weight:500;font-size:13.5px;min-height:30px;white-space:nowrap}
+.seg button.on{background:var(--ink);color:var(--bg)}
+
+/* ---------- brief ---------- */
+.view{display:none;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.eyebrow{font-size:13px;color:var(--muted);font-weight:500;margin-bottom:12px}
+h1.lede{font-size:clamp(26px,3.4vw,36px);line-height:1.18;max-width:21em;font-weight:600}
+h1.lede .hl{color:var(--amber)}
+.sub{margin-top:14px;max-width:44em;color:var(--muted);font-size:15.5px}
+.prov{margin-top:16px;font-size:12.5px;color:var(--faint)}
+.section{margin-top:44px}
+.section>h2{font-size:17px;margin-bottom:4px}
+.section>.hint{color:var(--muted);font-size:13.5px;margin-bottom:18px;max-width:46em}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin-top:38px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.metric{padding:20px 20px 20px 0}
+.metric+.metric{border-left:1px solid var(--line);padding-left:20px}
+.metric .name{font-size:13px;color:var(--muted);font-weight:500;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.metric .val{font-size:34px;font-weight:600;letter-spacing:-.03em;margin:8px 0 2px;line-height:1}
+.metric .val small{font-size:15px;color:var(--muted);font-weight:500;letter-spacing:0}
+.metric .trend{font-size:13px;font-weight:600}
+.metric .cause{font-size:13px;color:var(--muted);margin-top:7px;line-height:1.45}
+.up-good{color:var(--green)} .down-bad{color:var(--red)} .flat{color:var(--muted)}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.status i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.st-elite{background:var(--green-bg);color:var(--green)}
+.st-high{background:var(--amber-bg);color:var(--amber)}
+.st-missed{background:var(--red-bg);color:var(--red)}
+.st-met{background:var(--green-bg);color:var(--green)}
+
+/* stage bar */
+.stagebar{display:flex;height:44px;border-radius:10px;overflow:hidden;gap:2px;background:var(--bg)}
+.stagebar button{height:100%;min-height:44px;position:relative;transition:filter .15s,opacity .15s;padding:0}
+.stagebar button:hover{filter:brightness(1.08)}
+.stagebar button.dim{opacity:.35}
+.stagebar button.sel{box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 4px var(--ink)}
+.stagegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:14px}
+.stagecell{padding-right:16px;text-align:left;border-radius:8px;min-height:0}
+.stagecell+.stagecell{padding-left:16px}
+.stagecell .dot{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:7px}
+.stagecell .sname{font-weight:600;font-size:13.5px}
+.stagecell .shours{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:3px 0 1px}
+.stagecell .smeta{font-size:12.5px;color:var(--muted)}
+.stagecell.sel .sname{text-decoration:underline;text-underline-offset:3px}
+.stagedetail{margin-top:18px;border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:16px 18px;display:flex;gap:14px;align-items:flex-start}
+.stagedetail .bar{width:4px;align-self:stretch;border-radius:2px;flex:none}
+.stagedetail b{font-weight:600}
+.cols{display:grid;grid-template-columns:1.15fr .85fr;gap:44px}
+.changelist{list-style:none;margin:0;padding:0}
+.changelist li{padding:14px 0;border-bottom:1px solid var(--line);display:flex;gap:14px}
+.changelist li:first-child{padding-top:2px}
+.changelist .n{font-weight:600;font-size:17px;letter-spacing:-.02em;min-width:74px}
+.changelist p{color:var(--muted);font-size:14px}
+.changelist p b{color:var(--ink);font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:14px;height:132px;padding-top:8px}
+.bars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.bars .fill{width:100%;max-width:56px;border-radius:6px 6px 3px 3px;background:var(--c-coding);min-height:6px;transition:height .4s ease}
+.bars .col:last-child .fill{background:var(--accent)}
+.bars .bv{font-weight:600;font-size:13.5px}
+.bars .bl{font-size:12px;color:var(--faint);white-space:nowrap}
+.lever{margin-top:44px;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:26px 28px;display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.lever h2{font-size:20px;max-width:18em;line-height:1.3}
+.lever p{color:var(--muted);margin-top:8px;max-width:38em;font-size:14.5px}
+.lever .acts{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:10px 20px;font-weight:600;font-size:14px;border:1px solid var(--line2);background:var(--surface);min-height:42px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary:hover{opacity:.88}
+
+/* ---------- deploys ---------- */
+.pagehead h1{font-size:28px}
+.pagehead p{color:var(--muted);margin-top:8px;max-width:46em}
+.summaryline{display:flex;gap:26px;flex-wrap:wrap;margin-top:24px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.summaryline div b{font-size:21px;font-weight:600;letter-spacing:-.02em;display:block}
+.summaryline div span{font-size:12.5px;color:var(--muted)}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:24px 0 8px}
+.controls .grow{flex:1}
+.textin,select.textin{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 13px;min-height:40px;font-size:14px}
+.textin::placeholder{color:var(--faint)}
+.dtable{margin-top:10px}
+.dhead,.drow{display:grid;grid-template-columns:1.45fr 1.15fr .95fr 28px;gap:14px;align-items:center;padding:13px 10px}
+.drow .meta span+span{margin-left:14px}
+.dhead{font-size:12px;color:var(--faint);font-weight:600;border-bottom:1px solid var(--line)}
+.drow{border-bottom:1px solid var(--line);width:100%;text-align:left;border-radius:0}
+.drow:hover{background:var(--surface)}
+.drow .svc{font-weight:600;font-size:14.5px}
+.drow .svc span{display:block;font-weight:400;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.drow .cell{font-size:13.5px;color:var(--muted)}
+.drow .chev{color:var(--faint);transition:transform .2s;justify-self:end}
+.drow.open .chev{transform:rotate(180deg)}
+.ddetail{display:none;padding:4px 10px 20px 10px;border-bottom:1px solid var(--line);background:var(--surface)}
+.ddetail.open{display:block}
+.ddetail .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:8px}
+.ddetail .grid b{display:block;font-size:15px;font-weight:600}
+.ddetail .grid span{font-size:12px;color:var(--muted)}
+.empty{padding:44px 0;text-align:center;color:var(--muted)}
+
+/* ---------- agreements / investment / settings ---------- */
+.arow{display:grid;grid-template-columns:1.4fr .8fr 1fr .7fr;gap:22px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.arow:first-of-type{border-top:1px solid var(--line)}
+.arow h3{font-size:15.5px}
+.arow .desc{color:var(--muted);font-size:13.5px;margin-top:4px;max-width:30em}
+.arow .cur{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.arow .cur small{display:block;font-size:12.5px;color:var(--muted);font-weight:400;letter-spacing:0}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button{width:38px;height:38px;border:1px solid var(--line);border-radius:9px;background:var(--surface);font-size:17px;line-height:1}
+.stepper button:hover{border-color:var(--ink)}
+.stepper .tval{min-width:76px;text-align:center;font-weight:600}
+.stepper .tval small{display:block;font-size:11.5px;color:var(--faint);font-weight:400}
+.progress{height:6px;border-radius:3px;background:var(--surface2);overflow:hidden;margin-top:9px}
+.progress i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+.progress i.bad{background:var(--c-pickup)}
+.invbar{display:flex;height:52px;border-radius:12px;overflow:hidden;gap:2px}
+.invbar button{height:100%;min-height:52px;padding:0;transition:opacity .15s,filter .15s}
+.invbar button:hover{filter:brightness(1.08)}
+.invbar button.dim{opacity:.35}
+.invrows{margin-top:8px}
+.invrow{display:grid;grid-template-columns:1.3fr .6fr .6fr 1fr .8fr;gap:18px;align-items:center;width:100%;text-align:left;padding:16px 10px;border-bottom:1px solid var(--line)}
+.invrow:hover{background:var(--surface)}
+.invrow.sel{background:var(--surface)}
+.invrow .dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:9px}
+.invrow b{font-weight:600}
+.invrow .num{font-size:16px;font-weight:600}
+.invrow .rng{color:var(--muted);font-size:13.5px}
+.setrow{display:flex;align-items:center;gap:18px;padding:19px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.setrow:first-of-type{border-top:1px solid var(--line)}
+.setrow .grow{flex:1;min-width:220px}
+.setrow h3{font-size:15px}
+.setrow p{color:var(--muted);font-size:13.5px;margin-top:3px;max-width:38em}
+.switch{width:50px;height:30px;min-height:30px;border-radius:999px;background:var(--surface2);border:1px solid var(--line2);position:relative;transition:background .2s;flex:none;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--surface);border:1px solid var(--line2);transition:left .2s}
+.switch[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+.switch[aria-checked="true"]::after{left:23px;background:#fff;border-color:transparent}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px 28px;margin-top:6px}
+.keys div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+
+/* ---------- palette / toast ---------- */
+#palette{position:fixed;inset:0;z-index:80;display:none;background:rgba(10,10,8,.42);backdrop-filter:blur(3px);padding:12vh 16px 16px}
+#palette.open{display:block}
+.palbox{max-width:560px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;animation:fade .18s ease}
+.palbox input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:17px 20px;font-size:16px;outline:none;min-height:54px}
+.palbox input::placeholder{color:var(--faint)}
+.pallist{max-height:46vh;overflow:auto;padding:8px}
+.palitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;border-radius:10px;color:var(--muted);font-weight:500}
+.palitem .grow{flex:1;color:var(--ink)}
+.palitem.sel{background:var(--surface2)}
+.palfoot{display:flex;gap:18px;padding:11px 20px;border-top:1px solid var(--line);font-size:12px;color:var(--faint);flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);border-radius:999px;padding:11px 20px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:90;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- responsive ---------- */
+@media(max-width:1020px){
+  .metrics{grid-template-columns:1fr 1fr}
+  .metric:nth-child(3){border-left:0;padding-left:0}
+  .metric:nth-child(n+3){border-top:1px solid var(--line)}
+  .cols{grid-template-columns:1fr;gap:8px}
+  .arow{grid-template-columns:1fr 1fr}
 }
-@media print{
-  .shell,.bottomNav,.toast,dialog,.drawerWrap{display:none!important}
-  body{background:#fff;color:#000;padding:0}
-  #printBrief{display:block;font-family:Georgia,serif;max-width:720px;margin:24px auto;padding:0 20px}
-  #printBrief h1{font-size:24px} #printBrief pre{white-space:pre-wrap;font:13px/1.7 "IBM Plex Mono",monospace}
+@media(max-width:860px){
+  #sidebar{display:none;width:272px;box-shadow:var(--shadow)}
+  body.navopen #sidebar{display:flex;animation:fade .22s ease}
+  body.collapsed{--side:250px}
+  body.collapsed .brand b,body.collapsed .ws,body.collapsed .navlabel,body.collapsed .navitem .lbl{display:block}
+  body.collapsed .navitem{justify-content:flex-start;padding:8px 10px}
+  body.collapsed .brand{justify-content:flex-start;padding-left:8px}
+  #collapsebtn{display:none}
+  #scrim{display:block;position:fixed;inset:0;background:rgba(10,10,8,.4);z-index:39;opacity:0;pointer-events:none;transition:opacity .25s}
+  body.navopen #scrim{opacity:1;pointer-events:auto}
+  main{margin-left:0}
+  #menubtn{display:grid}
+  #topbar{padding:10px 16px;gap:9px}
+  .searchbtn{min-width:0;width:38px;height:38px;justify-content:center;padding:0}
+  .searchbtn .stext,.searchbtn kbd{display:none}
+  .wrap{padding:24px 18px 64px}
+  .stagegrid{grid-template-columns:1fr 1fr;gap:18px 0}
+  .stagecell:nth-child(odd){padding-left:0}
+  .dhead{display:none}
+  .drow{grid-template-columns:1fr auto 24px;grid-template-areas:"svc st chev" "meta meta chev";row-gap:3px}
+  .drow .svc{grid-area:svc}.drow .stcell{grid-area:st}.drow .chev{grid-area:chev}
+  .drow .meta{grid-area:meta;display:flex;gap:14px;flex-wrap:wrap}
+  .ddetail .grid{grid-template-columns:1fr 1fr}
+  .invrow{grid-template-columns:1.2fr .55fr .8fr}
+  .invrow .hide-m{display:none}
+  .lever{padding:22px}
+  .lever .acts{margin-left:0}
+  .arow{grid-template-columns:1fr;gap:12px}
+  .summaryline{gap:18px}
+}
+@media(max-width:520px){
+  .metrics{grid-template-columns:1fr}
+  .metric+.metric{border-left:0;padding-left:0;border-top:1px solid var(--line)}
+  .metric{padding-right:0}
+  #topbar .crumb{display:none}
+  .seg button{padding:4px 10px}
 }
 
-@media(max-width:480px){.g4{grid-template-columns:1fr 1fr}.card{padding:13px}.badge{font-size:9px;padding:2px 6px;letter-spacing:.02em}}
+/* ---------- landing / simulator / alerts / csv (shipped additions) ---------- */
+.brand .bname{display:flex;flex-direction:column;line-height:1.15}
+.brand .tag{font-size:11.5px;color:var(--muted);font-weight:500}
+body.collapsed .brand .bname{display:none}
+.hero{padding:26px 0 8px}
+.hero h1{font-size:clamp(30px,4.4vw,46px);line-height:1.12;max-width:15em}
+.hero h1 .hl{color:var(--amber)}
+.hero .sub{font-size:16.5px}
+.heroacts{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.demo{margin-top:40px;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:26px 28px}
+.demo h2{font-size:19px}
+.demo .stagebar{margin-top:18px}
+.demoline{display:flex;gap:26px;flex-wrap:wrap;margin-top:18px;align-items:baseline}
+.demoline b{font-size:24px;font-weight:600;letter-spacing:-.02em}
+.demoline span{display:block;font-size:12.5px;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:36px}
+.featgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 44px;margin-top:10px}
+.feat{padding:18px 0;border-bottom:1px solid var(--line)}
+.feat h3{font-size:15.5px}.feat p{color:var(--muted);font-size:14px;margin-top:4px}
+.pricegrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.price{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:24px}
+.price .amt{font-size:30px;font-weight:600;letter-spacing:-.02em;margin:10px 0 2px}
+.price ul{margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:14px;line-height:1.9}
+.alertrow{display:flex;gap:14px;padding:15px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.alertrow:first-of-type{border-top:1px solid var(--line)}
+.alertrow p{color:var(--muted);font-size:13.5px;margin-top:2px;max-width:46em}
+.simgrid{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:8px}
+.sliderow{padding:16px 0;border-bottom:1px solid var(--line)}
+.sliderow .lab{display:flex;justify-content:space-between;font-weight:600;font-size:14.5px}
+.sliderow p{color:var(--muted);font-size:13px;margin-top:2px}
+.projrow{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.projrow .k{color:var(--muted)}
+.assump{color:var(--muted);font-size:13.5px;line-height:1.75;padding-left:18px;margin:8px 0 0}
+.csvbox{border:1.5px dashed var(--line2);border-radius:14px;padding:24px;text-align:center;background:var(--surface)}
+.csvbox.over{border-color:var(--accent)}
+.csvbox code{font-size:12px;word-break:break-all}
+.errbox{border:1px solid var(--red);background:var(--red-bg);color:var(--red);border-radius:10px;padding:13px 16px;margin-top:14px;font-size:14px;text-align:left}
+.okbox{border:1px solid var(--green);background:var(--green-bg);color:var(--green);border-radius:10px;padding:13px 16px;margin-top:14px;font-size:14px;text-align:left}
+.foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:13px;display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:860px){.featgrid,.pricegrid,.simgrid{grid-template-columns:1fr}.demo{padding:20px}}
+@media(max-width:420px){.seg button{padding:4px 8px;font-size:12.5px}#topbar{gap:7px;padding:10px 12px}.wrap{padding:20px 14px 56px}.lever,.demo{padding:18px}}
 </style>
 </head>
 <body>
-<div class="shell">
-  <aside class="side">
-    <div class="brand"><span class="mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13h4l2.2-6.5 3.6 11 2.4-4.5h6.8"/><circle cx="20.5" cy="13" r="1.6" fill="#f5b04c" stroke="none"/></svg></span><span><b>Flow Pulse</b><small>DORA &amp; flow metrics</small></span></div>
-    <button class="cmdBtn" id="cmdBtn" type="button">⌕ Search &amp; commands <span class="kbd">⌘K</span></button>
-    <nav class="nav" id="sideNav" aria-label="Primary"></nav>
-    <div class="foot">
-      <button class="themeBtn" id="themeBtn" type="button"></button>
-      <p class="srcNote" id="srcNote">Metrics come from the labelled demo seed until you import your own CSV. Live feeds sit in Integrations and never overwrite them. Press <span class="kbd">?</span> for shortcuts.</p>
-    </div>
-  </aside>
-
-  <main>
-    <div class="mobBrand">
-      <span class="l"><span class="mark" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13h4l2.2-6.5 3.6 11 2.4-4.5h6.8"/><circle cx="20.5" cy="13" r="1.6" fill="#f5b04c" stroke="none"/></svg></span>Flow Pulse</span>
-      <button class="themeBtn" id="themeBtnM" type="button"></button>
-    </div>
-
-    <div class="topbar">
-      <div>
-        <h1 id="viewTitle">Overview</h1>
-        <p class="sub" id="viewSub"></p>
-      </div>
-      <div class="filters" id="filters">
-        <label for="squadSel">Squad</label>
-        <select id="squadSel"></select>
-        <label for="rangeSel">Range</label>
-        <select id="rangeSel">
-          <option value="4">Last 4 weeks</option>
-          <option value="8">Last 8 weeks</option>
-          <option value="12">Last 12 weeks</option>
-        </select>
-        <button class="btn ghost" id="cmdBtnM" type="button" aria-label="Open command palette">⌕ <span class="kbd">⌘K</span></button><button class="btn ghost" id="importBtn" type="button">Import CSV</button><button class="btn ghost" id="exportBtn" type="button">Export brief</button>
-      </div>
-    </div>
-
-    <div class="provBar" id="provBar" role="note"></div>
-    <div id="content" aria-live="polite"></div>
-  </main>
-</div>
-
-<nav class="bottomNav" id="bottomNav" aria-label="Primary"></nav>
-
-<dialog id="exportDlg" aria-labelledby="exportTitle">
-  <div class="dlgBody">
-    <h2 id="exportTitle">Metrics brief</h2>
-    <p class="sub">Source and date travel with the numbers, so the brief can't be quoted as live telemetry later. To print, press Ctrl/⌘+P — only this brief prints, cleanly.</p>
-    <pre id="exportText"></pre>
-    <div class="dlgActions">
-      <button class="btn ghost" id="exportClose" type="button">Close</button>
-      <button class="btn ghost" id="exportDownload" type="button">Download .md</button>
-      <button class="btn" id="exportCopy" type="button">Copy brief</button>
-    </div>
+<div id="scrim" aria-hidden="true"></div>
+<aside id="sidebar" aria-label="Primary">
+  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="3.4" height="11" rx="1" fill="currentColor" stroke="none"/><rect x="8.2" y="4" width="3.4" height="16" rx="1" fill="#d97706" stroke="none"/><rect x="13.4" y="12" width="3.4" height="8" rx="1" fill="currentColor" stroke="none"/><rect x="18.6" y="16" width="3.4" height="4" rx="1" fill="currentColor" stroke="none"/></svg></span><span class="bname"><b>Flow Pulse</b><span class="tag">Find the wait in your flow</span></span></div>
+  <div class="ws"><b id="wsName">Atlas — Platform</b><span id="wsSub">Sample data · 12 engineers</span></div>
+  <nav id="mainNav"></nav>
+  <div class="sidefoot">
+    <button class="navitem" id="collapsebtn" aria-label="Collapse sidebar"><svg class="ic" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg><span class="lbl">Collapse</span><kbd>[</kbd></button>
+    <button class="navitem" id="themebtn2" aria-label="Toggle theme"><svg class="ic" viewBox="0 0 24 24"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg><span class="lbl" id="themeLbl">Dark</span><kbd>T</kbd></button>
   </div>
-</dialog>
+</aside>
 
-<dialog id="paletteDlg" class="paletteDlg" aria-label="Command palette">
-  <input id="paletteInput" type="text" placeholder="Jump to a view, squad, metric or action…" autocomplete="off" aria-label="Search commands">
-  <div class="paletteList" id="paletteList" role="listbox"></div>
-</dialog>
-<dialog id="shortcutDlg" aria-labelledby="shortcutTitle"><div class="dlgBody">
-  <h2 id="shortcutTitle">Keyboard shortcuts</h2>
-  <div class="shortcutGrid">
-    <span>Command palette</span><span><span class="kbd">⌘K</span> / <span class="kbd">Ctrl K</span></span>
-    <span>Views: Overview → Integrations</span><span><span class="kbd">1</span>–<span class="kbd">5</span></span>
-    <span>Toggle theme</span><span><span class="kbd">T</span></span>
-    <span>Export brief</span><span><span class="kbd">E</span></span>
-    <span>Import CSV</span><span><span class="kbd">I</span></span>
-    <span>Print brief</span><span><span class="kbd">P</span></span>
-    <span>This list</span><span><span class="kbd">?</span></span>
-    <span>Close drawer / dialog</span><span><span class="kbd">Esc</span></span>
+<main>
+  <header id="topbar">
+    <button class="iconbtn" id="menubtn" aria-label="Open menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <span class="crumb" id="crumb">Pulse Brief</span>
+    <span class="spacer"></span>
+    <button class="searchbtn" id="searchbtn" aria-label="Open command palette"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="stext">Search or jump to…</span><span class="spacer"></span><kbd>⌘K</kbd></button>
+    <div class="seg" role="group" aria-label="Time period">
+      <button data-period="7">7 days</button><button data-period="28" class="on">28 days</button>
+    </div>
+    <button class="iconbtn" id="themebtn" aria-label="Toggle light and dark theme"><svg class="ic" viewBox="0 0 24 24"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg></button>
+  </header>
+  <div class="wrap" id="app"></div>
+</main>
+
+<div id="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="palbox">
+    <input id="palInput" type="text" placeholder="Jump to a view, or run a command…" autocomplete="off" aria-label="Command search">
+    <div class="pallist" id="palList"></div>
+    <div class="palfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span><span><kbd>1</kbd>–<kbd>7</kbd> switch views</span></div>
   </div>
-  <div class="dlgActions"><button class="btn" id="shortcutClose" type="button">Done</button></div>
-</div></dialog>
-<div class="drawerWrap" id="drawerWrap" aria-hidden="true">
-  <div class="drawerScrim" id="drawerScrim"></div>
-  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" id="drawer"></aside>
 </div>
-<input type="file" id="csvFile" accept=".csv,text/csv" hidden>
-<section id="printBrief" aria-hidden="true"><h1>Flow Pulse — metrics brief</h1><pre id="printText"></pre></section>
-<div class="toast" id="toast" role="status"></div>
-
+<div id="toast" role="status" aria-live="polite"></div>
 <script>
 "use strict";
-/* ================================================================
-   ONE dataset model. Every number on Overview / Trends / Squads /
-   Simulator baseline is derived from WEEKLY rows below — nothing
-   is typed twice, so totals, rates and mixes reconcile by
-   construction. Live feeds (GitHub) render in their own panel and
-   never write into this model.
-   ================================================================ */
-var SEED_AS_OF = "29 Dec 2026";
-var WEEKS = 12;
-/* Week-ending Sundays, oldest first, ending 28 Dec 2026 */
-var WEEK_LABELS = ["12 Oct","19 Oct","26 Oct","2 Nov","9 Nov","16 Nov","23 Nov","30 Nov","7 Dec","14 Dec","21 Dec","28 Dec"];
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 
-var SQUADS = [
-  { id:"payments",    name:"Payments & Cards",      domain:"Card payments, Faster Payments", members:8,
-    base:{ deploys:7.2, leadH:26, cfr:0.11, incidents:1.6, mttrH:3.4, throughput:21, wip:24, active:9.5, wait:19 } },
-  { id:"underwriting",name:"Mortgage Underwriting", domain:"Decisioning & case workflow",   members:7,
-    base:{ deploys:4.1, leadH:52, cfr:0.15, incidents:1.1, mttrH:5.8, throughput:15, wip:27, active:11, wait:31 } },
-  { id:"onboarding",  name:"Customer Onboarding",   domain:"KYC, account opening",           members:6,
-    base:{ deploys:5.4, leadH:38, cfr:0.13, incidents:0.9, mttrH:4.6, throughput:17, wip:21, active:8.5, wait:22 } },
-  { id:"lending",     name:"Lending Platform",      domain:"Loan servicing & statements",    members:9,
-    base:{ deploys:3.3, leadH:71, cfr:0.18, incidents:1.9, mttrH:7.9, throughput:13, wip:34, active:12, wait:41 } }
-];
-/* Investment split of completed items — counts, so the mix always sums to throughput */
-var MIX = [
-  { key:"feature", label:"Features",          share:0.46, color:"#0b7a5c" },
-  { key:"defect",  label:"Defects",           share:0.19, color:"#b42318" },
-  { key:"debt",    label:"Tech debt",         share:0.14, color:"#175cd3" },
-  { key:"risk",    label:"Risk & compliance", share:0.13, color:"#b45309" },
-  { key:"support", label:"Support & ops",     share:0.08, color:"#84948d" }
-];
-
-/* Deterministic PRNG so the seed is stable between loads */
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function buildDataset(){
-  var rows=[];
-  SQUADS.forEach(function(sq,si){
-    var rnd=mulberry32(20261229+si*7919);
-    for(var w=0;w<WEEKS;w++){
-      var trend=w/(WEEKS-1); /* gentle improvement across the quarter */
-      var jitter=function(amt){return 1+(rnd()*2-1)*amt};
-      var deploys=Math.max(1,Math.round(sq.base.deploys*(0.88+0.24*trend)*jitter(0.22)));
-      var expFailed=deploys*sq.base.cfr*(1.15-0.3*trend)*jitter(0.35);
-      var failed=Math.min(deploys,Math.floor(expFailed)+(rnd()<expFailed%1?1:0));
-      var incidents=Math.max(0,Math.round(sq.base.incidents*jitter(0.7)));
-      var throughput=Math.max(6,Math.round(sq.base.throughput*(0.92+0.16*trend)*jitter(0.14)));
-      /* split throughput into mix counts that sum exactly */
-      var mix={},assigned=0;
-      MIX.forEach(function(m,i){
-        if(i===MIX.length-1){ mix[m.key]=throughput-assigned; }
-        else{ var n=Math.round(throughput*m.share*jitter(0.18)); n=Math.max(0,Math.min(n,throughput-assigned)); mix[m.key]=n; assigned+=n; }
-      });
-      var wip=Math.max(8,Math.round(sq.base.wip*(1.08-0.16*trend)*jitter(0.1)));
-      rows.push({
-        squad:sq.id, week:w,
-        deploys:deploys, failed:failed,
-        leadH:+(sq.base.leadH*(1.14-0.28*trend)*jitter(0.16)).toFixed(1),
-        incidents:incidents,
-        mttrH:incidents? +(sq.base.mttrH*(1.1-0.2*trend)*jitter(0.25)).toFixed(1) : null,
-        throughput:throughput, wip:wip,
-        aging:Math.max(0,Math.round(wip*(0.24-0.1*trend)*jitter(0.3))),
-        activeH:+(sq.base.active*jitter(0.1)).toFixed(1),
-        waitH:+(sq.base.wait*(1.12-0.24*trend)*jitter(0.12)).toFixed(1),
-        mix:mix
-      });
-    }
-  });
-  return rows;
-}
-var DATA = buildDataset();
-var SEED_DATA=DATA, SEED_SQUADS=SQUADS, SEED_LABELS=WEEK_LABELS.slice(), SEED_WEEKS=WEEKS;
-var SOURCE={kind:"seed",label:"Demo seed",asOf:SEED_AS_OF,file:null};
-
-/* ---------- derivation: the only place metrics are computed ---------- */
-function rowsFor(squadId, range, offset){
-  var end=WEEKS-(offset||0), start=end-range;
-  return DATA.filter(function(r){ return r.week>=start && r.week<end && (squadId==="all"||r.squad===squadId); });
-}
-function aggregate(rows, weeks){
-  var a={deploys:0,failed:0,incidents:0,mttrWeighted:0,throughput:0,leadWeighted:0,active:0,wait:0,mix:{}};
-  MIX.forEach(function(m){a.mix[m.key]=0});
-  var lastWeek=Math.max.apply(null,rows.map(function(r){return r.week}));
-  var wipNow=0,agingNow=0;
-  rows.forEach(function(r){
-    a.deploys+=r.deploys; a.failed+=r.failed; a.incidents+=r.incidents;
-    if(r.mttrH!==null) a.mttrWeighted+=r.mttrH*r.incidents;
-    a.throughput+=r.throughput;
-    a.leadWeighted+=r.leadH*r.deploys; /* deploy-weighted median lead time */
-    a.active+=r.activeH*r.throughput; a.wait+=r.waitH*r.throughput;
-    MIX.forEach(function(m){a.mix[m.key]+=r.mix[m.key]});
-    if(r.week===lastWeek){ wipNow+=r.wip; agingNow+=r.aging; }
-  });
-  return {
-    weeks:weeks,
-    deploys:a.deploys,
-    deployFreq:a.deploys/weeks,
-    leadH:a.deploys? a.leadWeighted/a.deploys : 0,
-    cfr:a.deploys? a.failed/a.deploys : 0,
-    failed:a.failed,
-    incidents:a.incidents,
-    mttrH:a.incidents? a.mttrWeighted/a.incidents : null,
-    throughput:a.throughput, throughputWk:a.throughput/weeks,
-    wip:wipNow, aging:agingNow,
-    efficiency:(a.active+a.wait)? a.active/(a.active+a.wait) : 0,
-    mix:a.mix
-  };
-}
-var PREV_WEEKS=0;
-function metrics(squadId, range){ range=Math.min(range,WEEKS);
-  var cur=aggregate(rowsFor(squadId,range,0),range);
-  PREV_WEEKS=Math.min(range,WEEKS-range); /* seed holds 12 weeks; an 8-week range has only 4 prior weeks */
-  var prev=PREV_WEEKS>=2? aggregate(rowsFor(squadId,PREV_WEEKS,range),PREV_WEEKS) : null;
-  return {cur:cur, prev:prev, prevWeeks:PREV_WEEKS};
-}
-/* Largest-remainder rounding: displayed mix always sums to exactly 100.0 */
-function mixPercents(mix,total){
-  var raw=MIX.map(function(m){return {key:m.key, exact: total? mix[m.key]/total*1000:0}});
-  var floored=raw.map(function(r){return Math.floor(r.exact)});
-  var remainder=1000-floored.reduce(function(s,n){return s+n},0);
-  var order=raw.map(function(r,i){return {i:i,frac:r.exact-Math.floor(r.exact)}}).sort(function(x,y){return y.frac-x.frac});
-  for(var k=0;k<remainder;k++) floored[order[k%order.length].i]++;
-  var out={}; MIX.forEach(function(m,i){out[m.key]=floored[i]/10}); return out;
-}
-/* DORA bands (2024 State of DevOps thresholds, simplified) */
-function band(metric,v){
-  if(metric==="freq")  return v>=7?["Elite",100]:v>=1?["High",72]:v>=0.25?["Medium",45]:["Low",20];
-  if(metric==="lead")  return v<24?["Elite",100]:v<168?["High",72]:v<720?["Medium",45]:["Low",20];
-  if(metric==="cfr")   return v<=0.05?["Elite",100]:v<=0.10?["High",72]:v<=0.15?["Medium",45]:["Low",20];
-  if(metric==="mttr")  return v===null?["No incidents",100]:v<1?["Elite",100]:v<24?["High",72]:v<168?["Medium",45]:["Low",20];
-  return ["—",0];
-}
-/* ---------- state (filters + theme persist; metrics never do) ---------- */
-var store={
-  get:function(k,d){try{var v=localStorage.getItem("flowpulse."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
-  set:function(k,v){try{localStorage.setItem("flowpulse."+k,JSON.stringify(v))}catch(e){}}
+/* ---------- sample data (counts reconcile across views) ---------- */
+var DATA={
+ "28":{range:"18 Nov – 15 Dec 2026",prev:"prior 28 days",deploys:96,clean:88,failed:8,
+  freq:"3.4",freqTrend:"+12%",freqCause:"96 deploys vs 86 before — smaller batches, median PR down to 286 lines.",
+  lead:"32",leadTrend:"−18%",leadCause:"Coding and review got faster; pickup wait is the one stage moving the wrong way.",
+  cfr:"8.3",cfrTrend:"+1.3 pts",cfrCause:"8 of 96 deploys failed. 5 of the 8 were config or environment, not code.",
+  rec:"38",recTrend:"−22%",recCause:"Automated rollback now covers checkout-api and auth-gateway.",
+  stages:[14.4,9.6,5.6,2.4],stageDelta:["−3.0h vs prior","+0.8h vs prior","−3.1h vs prior","−1.7h vs prior"],
+  bars:[["18 Nov",21],["25 Nov",23],["2 Dec",25],["9 Dec",27]],barTitle:"Deploys per week",prs:214,wip:34,
+  inv:[111,49,36,18],agree:{pickup:9.6,pickupWithin:41,pr:286,prWithin:68,deploy:2.4,deployWithin:81,rollback:92}},
+ "7":{range:"9 – 15 Dec 2026",prev:"prior 7 days",deploys:27,clean:25,failed:2,
+  freq:"3.9",freqTrend:"+8%",freqCause:"27 deploys vs 25 the week before, spread across all four services.",
+  lead:"31",leadTrend:"−6%",leadCause:"Coding and review improved again; pickup wait rose for the second week.",
+  cfr:"7.4",cfrTrend:"+3.4 pts",cfrCause:"2 of 27 deploys failed, both rolled back. Small numbers — one deploy swings this.",
+  rec:"34",recTrend:"−17%",recCause:"Both failures this week were auto-rolled back inside 40 minutes.",
+  stages:[13.8,9.9,5.0,2.3],stageDelta:["−1.2h vs prior","+0.6h vs prior","−1.2h vs prior","−0.2h vs prior"],
+  bars:[["9 Dec",3],["10 Dec",4],["11 Dec",5],["12 Dec",3],["13 Dec",4],["14 Dec",4],["15 Dec",4]],barTitle:"Deploys per day",prs:58,wip:31,
+  inv:[29,14,10,5],agree:{pickup:9.9,pickupWithin:38,pr:274,prWithin:71,deploy:2.3,deployWithin:85,rollback:93}}
 };
-var state={
-  view:store.get("view","overview"),
-  squad:store.get("squad","all"),
-  range:store.get("range",8),
-  theme:store.get("theme",null),
-  sim:{wip:0,batch:0,auto:0,review:0}
-};
-if(![4,8,12].includes(state.range)) state.range=8;
-if(state.squad!=="all"&&!SQUADS.some(function(s){return s.id===state.squad})) state.squad="all";
-
-var VIEWS=[
-  {id:"overview",label:"Overview",icon:'<path d="M4 5h16M4 12h16M4 19h10"/>',sub:"DORA scorecard and flow health for the selected squads and range."},
-  {id:"trends",label:"Trends",icon:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',sub:"Weekly movement across the full 12-week seed window."},
-  {id:"squads",label:"Squads",icon:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/>',sub:"Side-by-side squad comparison. Totals are sums of the rows above them."},
-  {id:"simulator",label:"Simulator",icon:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>',sub:"Starts at today's baseline. Move a lever to see a modelled estimate — assumptions are stated, nothing is pre-optimised."},
-  {id:"integrations",label:"Integrations",icon:'<path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0V7z"/><path d="M12 16v5"/>',sub:"Live feeds live here, in their own panels. They never overwrite the seed metrics."}
+var STAGES=[
+ {name:"Coding",key:"coding",color:"var(--c-coding)",desc:"First commit to PR opened. Median PR size keeps falling — smaller slices are why this stage keeps shrinking."},
+ {name:"Pickup",key:"pickup",color:"var(--c-pickup)",desc:"PR opened to first review. This is waiting, not work — and it is the only stage getting slower. Fewer than half of PRs get a first review inside the team's 4-hour agreement."},
+ {name:"Review",key:"review",color:"var(--c-review)",desc:"First review to approval. Faster since the team agreed reviewers respond within one working session, not one working day."},
+ {name:"Deploy",key:"deploy",color:"var(--c-deploy)",desc:"Approval to production. Mostly pipeline time now; manual release steps were removed from three of four services."}
 ];
-function $(s){return document.querySelector(s)}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function fmt(n,d){return n.toLocaleString("en-GB",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
-function squadName(id){return id==="all"?"All squads":SQUADS.find(function(s){return s.id===id}).name}
-function seedBadge(){
-  if(SOURCE.kind==="user") return '<span class="badge user"><span class="dot"></span>Your CSV · '+esc(SOURCE.asOf)+'</span>';
-  return '<span class="badge seed"><span class="dot"></span>Demo seed · '+SEED_AS_OF+'</span>';
-}
-function sourceShort(){return SOURCE.kind==="user"?"your imported CSV ("+esc(SOURCE.file)+")":"the demo seed"}
+var DEPLOYS=[
+ {svc:"checkout-api",title:"Idempotent payment retries",pr:"#4821",when:"15 Dec, 14:20",lead:"26h",st:"clean",commits:9,team:"Payments",note:"Behind a flag at 10%, ramped to 100% in 40 minutes. No error-budget burn."},
+ {svc:"auth-gateway",title:"Session token rotation fix",pr:"#4817",when:"15 Dec, 11:05",lead:"41h",st:"failed",commits:6,team:"Identity",rollback:"31 min",note:"Token cache stampede on deploy. Auto-rollback fired on p95 latency; fix shipped as #4824."},
+ {svc:"search-indexer",title:"Incremental index compaction",pr:"#4812",when:"15 Dec, 09:40",lead:"19h",st:"clean",commits:12,team:"Discovery",note:"Index size down 18%. Query latency unchanged."},
+ {svc:"billing-worker",title:"Invoice PDF regeneration queue",pr:"#4809",when:"14 Dec, 16:55",lead:"33h",st:"clean",commits:7,team:"Payments",note:"Backlog of 2,300 invoices cleared overnight."},
+ {svc:"notifications",title:"Push provider failover",pr:"#4804",when:"14 Dec, 13:15",lead:"52h",st:"clean",commits:11,team:"Atlas Core",note:"Waited 21h for pickup — longest wait this week. Deploy itself took 18 minutes."},
+ {svc:"platform-core",title:"Rate-limit headers on public API",pr:"#4798",when:"14 Dec, 10:30",lead:"22h",st:"clean",commits:5,team:"Atlas Core",note:"Docs updated in the same PR, per working agreement."},
+ {svc:"checkout-api",title:"Address form validation",pr:"#4793",when:"13 Dec, 17:45",lead:"28h",st:"clean",commits:8,team:"Payments",note:"Checkout conversion flat; form errors down 12%."},
+ {svc:"billing-worker",title:"Tax rate table update",pr:"#4788",when:"13 Dec, 12:10",lead:"17h",st:"failed",commits:3,team:"Payments",rollback:"44 min",note:"Config value pointed at the staging table. Rolled back, config now validated in CI."},
+ {svc:"auth-gateway",title:"Passkey enrolment prompt",pr:"#4781",when:"12 Dec, 15:35",lead:"37h",st:"clean",commits:14,team:"Identity",note:"Enrolment up 6% in the first two days."},
+ {svc:"search-indexer",title:"Typo tolerance for SKUs",pr:"#4776",when:"12 Dec, 11:20",lead:"24h",st:"clean",commits:6,team:"Discovery",note:"Zero-result searches down 9%."},
+ {svc:"notifications",title:"Digest email scheduling",pr:"#4770",when:"12 Dec, 09:05",lead:"30h",st:"clean",commits:10,team:"Atlas Core",note:"Send-time spread reduced peak load on the mail provider."},
+ {svc:"platform-core",title:"Dependency upgrades, December batch",pr:"#4764",when:"12 Dec, 08:15",lead:"15h",st:"clean",commits:18,team:"Atlas Core",note:"41 packages updated, no breaking changes. Platform investment, counted as such."}
+];
+var INV=[
+ {name:"Features",color:"var(--c-feat)",range:"45–60%",desc:"Customer-facing work. Inside the range the team set for the quarter, and steady — this is not where the time is leaking."},
+ {name:"Platform & tech debt",color:"var(--c-plat)",range:"15–30%",desc:"Dependency batches, pipeline work, internal tooling. The automated-rollback coverage that cut recovery time came from here."},
+ {name:"Bugs & reliability",color:"var(--c-bug)",range:"10–20%",desc:"Planned fixes and hardening. Five of the eight failed deploys were config issues, which is why config validation landed in CI."},
+ {name:"Unplanned",color:"var(--c-unplan)",range:"under 10%",desc:"Incidents and urgent asks. Still inside the ceiling, but it has risen two periods in a row — worth watching before it eats feature time."}
+];
+
+var store={get:function(k,d){try{var v=localStorage.getItem("flowpulse2."+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+ set:function(k,v){try{localStorage.setItem("flowpulse2."+k,JSON.stringify(v))}catch(e){}}};
+var SOURCE={kind:"sample",file:null,asOf:null,stageEstimated:false};
+var csvState={error:null,ok:null};
+var state={view:store.get("view","landing"),period:store.get("period","28"),stage:1,inv:3,
+ deployFilter:store.get("deployFilter","all"),deploySvc:store.get("deploySvc","all"),deployQ:"",openDeploy:-1,
+ targets:store.get("targets",{pickup:4,pr:400,deploy:4,rollback:90}),rota:store.get("rota",false),
+ demoPickup:null,sim:{wip:0,batch:0,auto:0,review:0},
+ integrations:[{name:"GitHub",desc:"PRs, commits and deploy events",on:false},{name:"Linear",desc:"Issues, for investment balance",on:false},{name:"PagerDuty",desc:"Incidents, for recovery time",on:false}]};
+if(["landing","brief","deploys","agreements","investment","simulator","settings"].indexOf(state.view)<0)state.view="landing";
+if(state.period!=="7"&&state.period!=="28")state.period="28";
+function saveState(){store.set("view",state.view);store.set("period",state.period);
+ store.set("deployFilter",state.deployFilter);store.set("deploySvc",state.deploySvc);
+ store.set("targets",state.targets);store.set("rota",state.rota)}
+
+var NAV=[
+ {id:"landing",label:"Overview",key:"1",icon:'<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/>'},
+ {id:"brief",label:"Pulse Brief",key:"2",icon:'<path d="M3 12h4l2.5-6 4 12L16 12h5"/>'},
+ {id:"deploys",label:"Deploys",key:"3",icon:'<path d="M12 19V6M6 11l6-6 6 6"/><path d="M5 21h14"/>'},
+ {id:"agreements",label:"Working agreements",key:"4",icon:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>'},
+ {id:"investment",label:"Investment balance",key:"5",icon:'<path d="M12 3v9l6.5 3.5"/><circle cx="12" cy="12" r="9"/>'},
+ {id:"simulator",label:"Simulator",key:"6",icon:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>'},
+ {id:"settings",label:"Settings",key:"7",icon:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>'}
+];
+function icon(p){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'}
 function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
+function d(){return DATA[state.period]}
+function pcts(arr){var t=arr.reduce(function(a,b){return a+b},0),raw=arr.map(function(v){return v/t*100}),
+ out=raw.map(Math.floor),left=100-out.reduce(function(a,b){return a+b},0),
+ order=raw.map(function(v,i){return{i:i,r:v-Math.floor(v)}}).sort(function(a,b){return b.r-a.r});
+ for(var k=0;k<left;k++)out[order[k].i]++;return out}
 
-/* ---------- theme ---------- */
-function applyTheme(){
-  var dark=state.theme? state.theme==="dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-  document.documentElement.dataset.theme=dark?"dark":"light";
-  var label=dark?"☀ Light mode":"☾ Dark mode";
-  $("#themeBtn").textContent=label; $("#themeBtnM").textContent=dark?"☀ Light":"☾ Dark";
+/* ---------- views ---------- */
+function metricHTML(name,val,unit,tier,tierCls,trend,trendCls,cause){
+ return '<div class="metric"><div class="name">'+name+'<span class="status '+tierCls+'"><i></i>'+tier+'</span></div>'+
+ '<div class="val">'+val+' <small>'+unit+'</small></div><div class="trend '+trendCls+'">'+trend+' <span class="flat" style="font-weight:400">vs '+d().prev+'</span></div>'+
+ '<p class="cause">'+cause+'</p></div>';
 }
-function toggleTheme(){
-  var dark=document.documentElement.dataset.theme==="dark";
-  state.theme=dark?"light":"dark"; store.set("theme",state.theme); applyTheme(); render(false);
+function briefHTML(){
+ var x=d(),total=x.stages.reduce(function(a,b){return a+b},0);
+ var bars=x.bars.map(function(b){var mx=Math.max.apply(null,x.bars.map(function(y){return y[1]}));
+   return '<div class="col"><span class="bv">'+b[1]+'</span><div class="fill" style="height:'+Math.round(b[1]/mx*78)+'px"></div><span class="bl">'+b[0]+'</span></div>'}).join("");
+ var stageBtns=STAGES.map(function(s,i){
+   return '<button data-stage="'+i+'" class="'+(state.stage===i?"sel":"dim")+'" style="background:'+s.color+';width:'+(x.stages[i]/total*100)+'%" aria-label="'+s.name+', '+x.stages[i]+' hours"></button>'}).join("");
+ var sp=pcts(x.stages);
+ var stageCells=STAGES.map(function(s,i){
+   return '<button class="stagecell '+(state.stage===i?"sel":"")+'" data-stage="'+i+'"><span class="dot" style="background:'+s.color+'"></span><span class="sname">'+s.name+'</span>'+
+   '<div class="shours">'+x.stages[i].toFixed(1)+'h</div><div class="smeta">'+sp[i]+'% of lead time · '+x.stageDelta[i]+'</div></button>'}).join("");
+ var sel=STAGES[state.stage];
+ return '<section class="view on" aria-label="Pulse Brief">'+
+ '<p class="eyebrow">Pulse Brief · '+x.range+'</p>'+
+ '<h1 class="lede">Review pickup is the constraint: PRs wait a median <span class="hl">'+x.agree.pickup.toFixed(1)+' hours</span> for a first review, while coding and deploy keep getting faster.</h1>'+
+ '<p class="sub">Everything else in the system is moving the right way. If pickup wait returned to where it was two periods ago, lead time would drop by roughly a quarter without anyone writing code faster.</p>'+
+ '<p class="prov">'+provLine()+'</p>'+
+ '<div class="metrics">'+
+ metricHTML("Deploy frequency",x.freq,"/ day","Elite","st-elite",x.freqTrend+" ↑","up-good",x.freqCause)+
+ metricHTML("Lead time for changes",x.lead,"hours","High","st-high",x.leadTrend+" ↓","up-good",x.leadCause)+
+ metricHTML("Change failure rate",x.cfr,"%","High","st-high",x.cfrTrend+" ↑","down-bad",x.cfrCause)+
+ metricHTML("Failed deploy recovery",x.rec,"min","Elite","st-elite",x.recTrend+" ↓","up-good",x.recCause)+
+ '</div>'+
+ '<div class="section"><h2>Where lead time goes</h2><p class="hint">Median '+total.toFixed(0)+' hours from first commit to production, split by stage. Select a stage for detail.</p>'+
+ '<div class="stagebar" role="group" aria-label="Cycle time by stage">'+stageBtns+'</div>'+
+ '<div class="stagegrid">'+stageCells+'</div>'+
+ '<div class="stagedetail"><span class="bar" style="background:'+sel.color+'"></span><p><b>'+sel.name+' — '+x.stages[state.stage].toFixed(1)+'h median.</b> <span class="muted">'+sel.desc+'</span></p></div></div>'+
+ '<div class="section cols"><div><h2>What changed</h2><p class="hint" style="margin-bottom:8px">The three movements worth a conversation this period.</p><ul class="changelist">'+
+ '<li><span class="n">'+x.stageDelta[1].replace(" vs prior","")+'</span><p><b>Pickup wait rose again.</b> Review load is concentrated: three reviewers take most first reviews, so PRs queue behind their calendars.</p></li>'+
+ '<li><span class="n">'+x.failed+' of '+x.deploys+'</span><p><b>'+(state.period==="28"?"Failed deploys are mostly config.</b> Code quality is not the story — environment and config checks in CI are the fix already in flight.":"Both failures were undone fast.</b> One config error, one cache stampede; auto-rollback handled both.")+'</p></li>'+
+ '<li><span class="n">'+x.rec+' min</span><p><b>Recovery keeps improving.</b> Automated rollback turned the two most recent failures into non-events.</p></li>'+
+ '</ul></div>'+
+ '<div><h2>'+x.barTitle+'</h2><p class="hint" style="margin-bottom:4px">'+x.deploys+' deploys in the period, no big-bang releases.</p><div class="bars">'+bars+'</div></div></div>'+
+ alertsHTML()+
+ '<div class="lever"><div><h2>Next lever: a review pickup rota</h2><p>Two named reviewers per day, first review inside 4 hours. It targets the one stage that is waiting rather than work — no process added anywhere else.</p></div>'+
+ '<div class="acts"><button class="btn" id="exportBtn">Copy brief</button><button class="btn" data-go="deploys-failed">See failed deploys</button><button class="btn primary" data-go="agreements">Open working agreements</button></div></div>'+
+ '</section>';
 }
-$("#themeBtn").addEventListener("click",toggleTheme);
-$("#themeBtnM").addEventListener("click",toggleTheme);
+function deploysHTML(){
+ var x=d(),svcs=["all"].concat(DEPLOYS.map(function(r){return r.svc}).filter(function(v,i,a){return a.indexOf(v)===i}));
+ var failedRecent=DEPLOYS.filter(function(r){return r.st==="failed"}).length;
+ var rows=DEPLOYS.map(function(r,i){return {r:r,i:i}}).filter(function(o){
+   if(state.deployFilter!=="all"&&o.r.st!==state.deployFilter)return false;
+   if(state.deploySvc!=="all"&&o.r.svc!==state.deploySvc)return false;
+   if(state.deployQ&&(o.r.svc+" "+o.r.title+" "+o.r.pr).toLowerCase().indexOf(state.deployQ.toLowerCase())<0)return false;
+   return true;});
+ var body=SOURCE.kind==="csv"?'<div class="empty">Your CSV has weekly totals, not deploy-level rows — so there is no deploy list to show. The Pulse Brief, agreements and investment views all derive from your rows.</div>'
+  :rows.length?rows.map(function(o){var r=o.r,open=state.openDeploy===o.i;
+   return '<button class="drow'+(open?" open":"")+'" data-deploy="'+o.i+'" aria-expanded="'+open+'">'+
+   '<span class="svc">'+r.svc+'<span>'+r.title+'</span></span>'+
+   '<span class="cell meta"><span class="mono">'+r.pr+'</span><span>'+r.when+'</span><span>lead '+r.lead+'</span></span>'+
+   '<span class="stcell"><span class="status '+(r.st==="failed"?"st-missed":"st-met")+'"><i></i>'+(r.st==="failed"?"Failed · rolled back":"Clean")+'</span></span>'+
+   '<svg class="ic chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'+
+   '<div class="ddetail'+(open?" open":"")+'"><p class="muted small" style="max-width:44em">'+r.note+'</p><div class="grid">'+
+   '<div><b>'+r.commits+'</b><span>commits</span></div><div><b>'+r.team+'</b><span>owning team</span></div>'+
+   '<div><b>'+r.lead+'</b><span>lead time, commit to prod</span></div>'+
+   '<div><b>'+(r.rollback||"—")+'</b><span>'+(r.rollback?"time to rollback":"no rollback needed")+'</span></div>'+
+   '</div></div>'}).join("")
+  :'<div class="empty">No deploys match. <button class="btn" id="clearFilters" style="margin-left:8px">Clear filters</button></div>';
+ return '<section class="view on"><div class="pagehead"><h1>Deploys</h1><p>Every production deploy in the period, newest first. Failures link to what happened and how fast it was undone — the point is the fix, not the blame.</p></div>'+
+ '<div class="summaryline"><div><b>'+x.deploys+'</b><span>deploys · '+x.range+'</span></div><div><b>'+x.clean+'</b><span>clean</span></div>'+
+ '<div><b>'+x.failed+'</b><span>failed ('+x.cfr+'%)</span></div><div><b>'+x.rec+' min</b><span>median recovery</span></div></div>'+
+ '<div class="controls"><div class="seg" role="group" aria-label="Filter by outcome">'+
+ '<button data-dfilter="all" class="'+(state.deployFilter==="all"?"on":"")+'">All 12 recent</button>'+
+ '<button data-dfilter="failed" class="'+(state.deployFilter==="failed"?"on":"")+'">Failed '+failedRecent+'</button>'+
+ '<button data-dfilter="clean" class="'+(state.deployFilter==="clean"?"on":"")+'">Clean '+(12-failedRecent)+'</button></div>'+
+ '<select class="textin" id="svcSel" aria-label="Filter by service">'+svcs.map(function(s){return '<option value="'+s+'"'+(state.deploySvc===s?" selected":"")+'>'+(s==="all"?"All services":s)+'</option>'}).join("")+'</select>'+
+ '<span class="grow"></span><input class="textin" id="deploySearch" type="search" placeholder="Search title or PR…" value="'+state.deployQ.replace(/"/g,"&quot;")+'" aria-label="Search deploys"></div>'+
+ '<p class="tiny">Showing the 12 most recent of '+x.deploys+' deploys. Select a row for detail.</p>'+
+ '<div class="dtable"><div class="dhead"><span>Service</span><span>PR · when · lead</span><span>Outcome</span><span></span></div>'+body+'</div></section>';
+}
+function agreeRow(id,title,desc,cur,curLbl,within,unit,step,min,max,invert){
+ var t=state.targets[id];
+ if(cur===null||cur===undefined)return '<div class="arow"><div><h3>'+title+'</h3><p class="desc">'+desc+'</p></div>'+
+  '<div><div class="cur">—<small>not in your CSV</small></div></div><div class="stepper"><span class="tval">'+
+  (unit==="%"?t+"%":unit==="lines"?t+" lines":t+"h")+'<small>team target</small></span></div>'+
+  '<div><span class="status st-high"><i></i>No data</span></div></div>';
+ var met=invert?cur>=t:cur<=t;
+ var tLbl=(unit==="%"?t+"%":unit==="lines"?t+" lines":t+"h");
+ return '<div class="arow"><div><h3>'+title+'</h3><p class="desc">'+desc+'</p></div>'+
+ '<div><div class="cur">'+curLbl+'<small>'+within+'</small></div><div class="progress"><i class="'+(met?"":"bad")+'" style="width:'+Math.min(100,parseInt(within)||0)+'%"></i></div></div>'+
+ '<div class="stepper"><button data-step="'+id+':-1" aria-label="Lower target for '+title+'" '+(t<=min?"disabled style=opacity:.35":"")+'>−</button>'+
+ '<span class="tval">'+tLbl+'<small>team target</small></span>'+
+ '<button data-step="'+id+':1" aria-label="Raise target for '+title+'" '+(t>=max?"disabled style=opacity:.35":"")+'>+</button></div>'+
+ '<div><span class="status '+(met?"st-met":"st-missed")+'"><i></i>'+(met?"Met":"Missed")+'</span></div></div>';
+}
+function agreementsHTML(){
+ var a=d().agree;
+ return '<section class="view on"><div class="pagehead"><h1>Working agreements</h1><p>Targets the team set for itself, measured at team level. Adjust a target and the status updates — agreements are meant to be renegotiated, not enforced.</p></div>'+
+ '<div class="section" style="margin-top:28px">'+
+ agreeRow("pickup","First review, quickly","A PR gets its first review inside the target, so work never sits unseen. This is the agreement currently being missed.",a.pickup,a.pickup.toFixed(1)+"h median",(a.pickupWithin==="—"?"within-target share not in CSV":a.pickupWithin+"% within target"),"h",0.5,1,12,false)+
+ agreeRow("pr","Small PRs","Median PR size stays reviewable in one sitting. Smaller PRs are why coding and review stages keep shrinking.",a.pr,a.pr+" lines median",(a.prWithin==="—"?"within-target share not in CSV":a.prWithin+"% within target"),"lines",25,100,800,false)+
+ agreeRow("deploy","Approval means ship","Once approved, a change reaches production inside the target — no release trains, no Friday freezes.",a.deploy,a.deploy.toFixed(1)+"h median",(a.deployWithin==="—"?"within-target share not in CSV":a.deployWithin+"% within target"),"h",0.5,1,12,false)+
+ agreeRow("rollback","Every deploy can be undone","Deploys ship with a tested rollback path. This is what makes frequent deploys safe rather than brave.",a.rollback,a.rollback+"% of deploys",a.rollback+"% covered","%",5,50,100,true)+
+ '</div>'+
+ '<div class="lever"><div><h2>'+(state.rota?"Pickup rota adopted":"Suggested: review pickup rota")+'</h2><p>'+(state.rota?"Two named reviewers per day now own first reviews. Watch pickup wait in the next Pulse Brief.":"Two named reviewers per day own first reviews, rotating weekly. It spreads the load that is currently concentrated on three people.")+'</p></div>'+
+ '<div class="acts"><button class="btn primary" id="rotaBtn">'+(state.rota?"Undo adoption":"Adopt rota")+'</button></div></div></section>';
+}
+function investmentHTML(){
+ var x=d(),total=x.prs,ip=pcts(x.inv);
+ var segs=INV.map(function(c,i){var pct=ip[i];
+   return '<button data-inv="'+i+'" class="'+(state.inv===i?"sel":"dim")+'" style="background:'+c.color+';width:'+(x.inv[i]/total*100)+'%" aria-label="'+c.name+', '+pct+' percent"></button>'}).join("");
+ var rows=INV.map(function(c,i){var pct=ip[i];
+   return '<button class="invrow'+(state.inv===i?" sel":"")+'" data-inv="'+i+'"><span><span class="dot" style="background:'+c.color+'"></span><b>'+c.name+'</b></span>'+
+   '<span class="num">'+pct+'%</span><span class="rng">'+x.inv[i]+' PRs</span><span class="rng hide-m">target '+c.range+'</span>'+
+   '<span>'+invStatus(i,pct)+'</span></button>'}).join("");
+ var sel=INV[state.inv];
+ return '<section class="view on"><div class="pagehead"><h1>Investment balance</h1><p>Where merged work actually went, by PR count — '+total+' PRs in '+x.range+'. Balance is a steering signal, not a quota: the question is whether the mix matches intent.</p></div>'+
+ '<div class="section" style="margin-top:30px"><div class="invbar" role="group" aria-label="Investment by category">'+segs+'</div>'+
+ '<div class="invrows">'+rows+'</div>'+
+ '<div class="stagedetail"><span class="bar" style="background:'+sel.color+'"></span><p><b>'+sel.name+' — '+ip[state.inv]+'% ('+x.inv[state.inv]+' of '+total+' PRs), target '+sel.range+'.</b> <span class="muted">'+sel.desc+'</span></p></div></div>'+
+ '<div class="lever"><div><h2>Balanced, with one watch item</h2><p>Features, platform and reliability are all inside their ranges. Unplanned work is the only line trending up — if it crosses 10%, something planned has to give, explicitly.</p></div>'+
+ '<div class="acts"><button class="btn" data-go="brief">Back to Pulse Brief</button></div></div></section>';
+}
+function settingsHTML(){
+ var dark=document.documentElement.getAttribute("data-theme")==="dark";
+ var ints=state.integrations.map(function(g,i){
+  return '<div class="setrow"><div class="grow"><h3>'+g.name+' <span class="status st-high" style="margin-left:6px"><i></i>Mock</span></h3><p>'+g.desc+'. Mock connection — nothing connects or syncs; toggling only changes this page.</p></div>'+
+  '<button class="switch" role="switch" aria-checked="'+g.on+'" data-int="'+i+'" aria-label="Toggle mock '+g.name+' connection"></button></div>'}).join("");
+ return '<section class="view on"><div class="pagehead"><h1>Settings</h1><p>Workspace preferences and data sources. Your CSV stays in this browser; integrations below are mock connections, labelled as such.</p></div>'+
+ '<div class="section" style="margin-top:26px"><h2>Workspace</h2>'+
+ '<div class="setrow"><div class="grow"><h3>Team name</h3><p>Shown in the sidebar and on the Pulse Brief.</p></div>'+
+ '<input class="textin" id="wsInput" value="'+($("#wsName").textContent).replace(/"/g,"&quot;")+'" aria-label="Team name" style="min-width:220px"></div>'+
+ '<div class="setrow"><div class="grow"><h3>Appearance</h3><p>Porcelain light by default, true-black dark.</p></div>'+
+ '<div class="seg" role="group" aria-label="Appearance"><button data-theme-set="light" class="'+(!dark?"on":"")+'">Light</button><button data-theme-set="dark" class="'+(dark?"on":"")+'">Dark</button></div></div>'+
+ '<div class="setrow"><div class="grow"><h3>Collapsed sidebar</h3><p>Icons only, for a wider reading column. Shortcut <kbd>[</kbd>.</p></div>'+
+ '<button class="switch" role="switch" aria-checked="'+document.body.classList.contains("collapsed")+'" id="collapseSwitch" aria-label="Toggle collapsed sidebar"></button></div></div>'+
+ csvSectionHTML()+
+ '<div class="section"><h2>Data sources</h2><p class="hint">Mock integrations, labelled as such. Toggling one only changes this page.</p>'+ints+'</div>'+
+ '<div class="section"><h2>Keyboard</h2><div class="keys">'+
+ '<div><span>Command palette</span><span><kbd>⌘</kbd> <kbd>K</kbd></span></div>'+
+ '<div><span>Switch views</span><span><kbd>1</kbd> – <kbd>7</kbd></span></div>'+
+ '<div><span>Collapse sidebar</span><kbd>[</kbd></div>'+
+ '<div><span>Toggle theme</span><kbd>T</kbd></div>'+
+ '<div><span>Close palette / menu</span><kbd>esc</kbd></div>'+
+ '</div></div></section>';
+}
+var VIEWS={landing:landingHTML,brief:briefHTML,deploys:deploysHTML,agreements:agreementsHTML,investment:investmentHTML,simulator:simulatorHTML,settings:settingsHTML};
+var TITLES={landing:"Overview",brief:"Pulse Brief",deploys:"Deploys",agreements:"Working agreements",investment:"Investment balance",simulator:"Simulator",settings:"Settings"};
 
-/* ---------- nav ---------- */
-function navHTML(){
-  return VIEWS.map(function(v){
-    return '<button type="button" data-view="'+v.id+'" '+(state.view===v.id?'aria-current="page"':"")+'>'+
-      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+v.icon+'</svg>'+v.label+'</button>';
-  }).join("");
-}
 function renderNav(){
-  $("#sideNav").innerHTML=navHTML(); $("#bottomNav").innerHTML=navHTML();
-  document.querySelectorAll("[data-view]").forEach(function(b){
-    b.addEventListener("click",function(){ state.view=b.dataset.view; store.set("view",state.view); render(true); window.scrollTo({top:0}); });
-  });
+ $("#mainNav").innerHTML='<div class="navlabel">Team flow</div>'+NAV.map(function(n){
+  return '<button class="navitem'+(state.view===n.id?" on":"")+'" data-nav="'+n.id+'" title="'+n.label+' ('+n.key+')">'+icon(n.icon)+'<span class="lbl">'+n.label+'</span><kbd>'+n.key+'</kbd></button>'}).join("");
+ $$("#mainNav [data-nav]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-nav"))})});
+}
+function render(){
+ $("#app").innerHTML=VIEWS[state.view]();
+ $("#crumb").textContent=TITLES[state.view];
+ $("#wsSub").textContent=SOURCE.kind==="csv"?("Your CSV · "+SOURCE.file):"Sample data · 12 engineers";
+ saveState();renderNav();bindView();bindExtra();
+}
+function go(view){
+ if(view==="deploys-failed"){state.deployFilter="failed";view="deploys"}
+ state.view=view;document.body.classList.remove("navopen");render();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function bindView(){
+ $$("[data-go]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-go"))})});
+ $$("[data-stage]").forEach(function(b){b.addEventListener("click",function(){state.stage=+b.getAttribute("data-stage");render()})});
+ $$("[data-inv]").forEach(function(b){b.addEventListener("click",function(){state.inv=+b.getAttribute("data-inv");render()})});
+ $$("[data-dfilter]").forEach(function(b){b.addEventListener("click",function(){state.deployFilter=b.getAttribute("data-dfilter");state.openDeploy=-1;render()})});
+ $$("[data-deploy]").forEach(function(b){b.addEventListener("click",function(){var i=+b.getAttribute("data-deploy");state.openDeploy=state.openDeploy===i?-1:i;render()})});
+ var svc=$("#svcSel");if(svc)svc.addEventListener("change",function(){state.deploySvc=svc.value;render()});
+ var q=$("#deploySearch");if(q)q.addEventListener("input",function(){state.deployQ=q.value;var pos=q.selectionStart;render();var nq=$("#deploySearch");nq.focus();nq.setSelectionRange(pos,pos)});
+ var cf=$("#clearFilters");if(cf)cf.addEventListener("click",function(){state.deployFilter="all";state.deploySvc="all";state.deployQ="";render()});
+ $$("[data-step]").forEach(function(b){b.addEventListener("click",function(){
+   var parts=b.getAttribute("data-step").split(":"),id=parts[0],dir=+parts[1];
+   var step=id==="pr"?25:id==="rollback"?5:0.5;
+   var lim={pickup:[1,12],pr:[100,800],deploy:[1,12],rollback:[50,100]}[id];
+   state.targets[id]=Math.min(lim[1],Math.max(lim[0],Math.round((state.targets[id]+dir*step)*10)/10));
+   render();toast("Target updated and saved in this browser.");})});
+ var rota=$("#rotaBtn");if(rota)rota.addEventListener("click",function(){state.rota=!state.rota;render();toast(state.rota?"Pickup rota adopted — saved in this browser.":"Rota adoption undone.")});
+ $$("[data-int]").forEach(function(b){b.addEventListener("click",function(){var g=state.integrations[+b.getAttribute("data-int")];g.on=!g.on;render();toast(g.name+" mock connection "+(g.on?"on":"off")+" — nothing was connected.")})});
+ $$("[data-theme-set]").forEach(function(b){b.addEventListener("click",function(){setTheme(b.getAttribute("data-theme-set"));render()})});
+ var ws=$("#wsInput");if(ws)ws.addEventListener("input",function(){$("#wsName").textContent=ws.value||"Atlas — Platform";store.set("wsName",$("#wsName").textContent)});
+ var cs=$("#collapseSwitch");if(cs)cs.addEventListener("click",function(){document.body.classList.toggle("collapsed");store.set("collapsed",document.body.classList.contains("collapsed"));render()});
 }
 
-/* ---------- filters ---------- */
-function initFilters(){
-  $("#squadSel").innerHTML='<option value="all">All squads (4)</option>'+SQUADS.map(function(s){
-    return '<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join("");
-  $("#squadSel").value=state.squad; $("#rangeSel").value=String(state.range);
-  $("#squadSel").addEventListener("change",function(e){state.squad=e.target.value;store.set("squad",state.squad);render(true)});
-  $("#rangeSel").addEventListener("change",function(e){state.range=+e.target.value;store.set("range",state.range);render(true)});
-}
-function provBarHTML(){
-  if(state.view==="integrations")
-    return '<span class="badge live"><span class="dot"></span>Live feeds</span><span>GitHub data below is fetched from the public API when you ask. It is shown separately and does not change any DORA or flow number.</span>';
-  if(SOURCE.kind==="user") return seedBadge()+'<span><b>Your data.</b> '+esc(squadName(state.squad))+' · last '+state.range+' weeks from <span class="mono">'+esc(SOURCE.file)+'</span>, imported '+esc(SOURCE.asOf)+' (this session only — nothing is uploaded or stored). Totals reconcile from your rows exactly as they did from the seed. <button class="btn ghost" id="restoreSeed" type="button" style="padding:4px 10px;min-height:30px">Back to demo seed</button></span>';
-  return seedBadge()+'<span><b>Demo data.</b> '+esc(squadName(state.squad))+' · last '+state.range+' weeks (to '+esc(WEEK_LABELS[WEEKS-1])+' 2026). Every figure is derived from one seed dataset, so totals reconcile. Import your own CSV or connect a feed in Integrations for real data.</span>';
-}
+/* ---------- chrome: theme, sidebar, period ---------- */
+function setTheme(t){document.documentElement.setAttribute("data-theme",t);$("#themeLbl").textContent=t==="dark"?"Light":"Dark";store.set("theme",t)}
+function toggleTheme(){setTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");if(state.view==="settings")render()}
+$("#themebtn").addEventListener("click",toggleTheme);
+$("#themebtn2").addEventListener("click",toggleTheme);
+$("#collapsebtn").addEventListener("click",function(){document.body.classList.toggle("collapsed");store.set("collapsed",document.body.classList.contains("collapsed"))});
+$("#menubtn").addEventListener("click",function(){document.body.classList.toggle("navopen")});
+$("#scrim").addEventListener("click",function(){document.body.classList.remove("navopen")});
+$$("[data-period]").forEach(function(b){b.addEventListener("click",function(){
+ state.period=b.getAttribute("data-period");
+ $$("[data-period]").forEach(function(x){x.classList.toggle("on",x===b)});
+ render();toast("Showing the last "+state.period+" days.");})});
 
-/* ---------- metric cards ---------- */
-function deltaHTML(cur,prev,unit,lowerBetter,digits){
-  if(prev===null||prev===undefined||!isFinite(prev)) return '<div class="delta flat">No prior period in seed</div>';
-  var diff=cur-prev, pct=prev? diff/Math.abs(prev)*100:0;
-  if(Math.abs(pct)<0.5) return '<div class="delta flat">→ flat <span>vs prior '+PREV_WEEKS+' wks</span></div>';
-  var good=lowerBetter? diff<0 : diff>0;
-  return '<div class="delta '+(good?"good":"bad")+'">'+(diff>0?"▲":"▼")+" "+fmt(Math.abs(diff),digits)+unit+" ("+fmt(Math.abs(pct),0)+'%) <span>vs prior '+PREV_WEEKS+' wks</span></div>';
+/* ---------- command palette ---------- */
+var COMMANDS=NAV.map(function(n){return{label:n.label,hint:"View · "+n.key,run:function(){go(n.id)}}}).concat([
+ {label:"Show failed deploys",hint:"Deploys",run:function(){go("deploys-failed")}},
+ {label:"Toggle dark theme",hint:"Appearance",run:toggleTheme},
+ {label:"Collapse or expand sidebar",hint:"Layout",run:function(){document.body.classList.toggle("collapsed")}},
+ {label:"Last 7 days",hint:"Period",run:function(){$('[data-period="7"]').click()}},
+ {label:"Last 28 days",hint:"Period",run:function(){$('[data-period="28"]').click()}},
+ {label:"Import your CSV",hint:"Settings · stays in browser",run:function(){go("settings")}},
+ {label:"Copy Pulse Brief as markdown",hint:"Export",run:exportBrief}
+]);
+var palSel=0,palItems=COMMANDS;
+function openPal(){$("#palette").classList.add("open");$("#palInput").value="";filterPal("");setTimeout(function(){$("#palInput").focus()},30)}
+function closePal(){$("#palette").classList.remove("open")}
+function filterPal(q){
+ palItems=COMMANDS.filter(function(c){return c.label.toLowerCase().indexOf(q.toLowerCase())>=0});
+ palSel=0;
+ $("#palList").innerHTML=palItems.length?palItems.map(function(c,i){
+  return '<button class="palitem'+(i===palSel?" sel":"")+'" data-pal="'+i+'"><span class="grow">'+c.label+'</span><span class="tiny">'+c.hint+'</span></button>'}).join("")
+  :'<div class="empty" style="padding:26px 0">No matching command.</div>';
+ $$("#palList [data-pal]").forEach(function(b){b.addEventListener("click",function(){closePal();palItems[+b.getAttribute("data-pal")].run()})});
 }
-var METRICS={
-  freq:{label:"Deployment frequency",unit:"/wk",digits:1,lower:false,dora:"freq",get:function(a){return a.deployFreq},formula:"total deploys ÷ weeks in range",def:"How often production changes ship. Band is assessed per squad when all squads are selected."},
-  lead:{label:"Lead time for changes",unit:"h",digits:0,lower:true,dora:"lead",get:function(a){return a.leadH},formula:"deploy-weighted mean of weekly lead time (commit → production)",def:"Time from commit to running in production."},
-  cfr:{label:"Change failure rate",unit:"%",digits:1,lower:true,dora:"cfr",get:function(a){return a.cfr*100},formula:"failed deploys ÷ total deploys × 100",def:"Share of deploys causing a failure needing remediation."},
-  mttr:{label:"Time to restore (MTTR)",unit:"h",digits:1,lower:true,dora:"mttr",get:function(a){return a.mttrH},formula:"incident-weighted mean restore time, inside the current filter only",def:"How long incidents take to restore service."},
-  wip:{label:"Work in progress",unit:" items",digits:0,lower:true,get:function(a){return a.wip},formula:"open items at end of latest week",def:"Little's Law: lead time ≈ WIP ÷ throughput."},
-  aging:{label:"Aging > 14 days",unit:" items",digits:0,lower:true,get:function(a){return a.aging},formula:"open items older than 14 days at latest week end",def:"Stale work is where lead time and surprise risk hide."},
-  throughput:{label:"Throughput",unit:"/wk",digits:1,lower:false,get:function(a){return a.throughputWk},formula:"completed items ÷ weeks in range",def:"Items finished per week, all types."},
-  efficiency:{label:"Flow efficiency",unit:"%",digits:0,lower:false,get:function(a){return a.efficiency*100},formula:"active time ÷ (active + wait) across completed items",def:"The rest of elapsed time is queueing."}
-};
-var TIER_TEXT={
-  freq:"Elite: multiple/day · High: weekly–monthly · Medium: monthly–6-monthly · Low: less often",
-  lead:"Elite: under 1 day · High: 1 day–1 week · Medium: 1 week–1 month · Low: over 1 month",
-  cfr:"Elite: ≤5% · High: ≤10% · Medium: ≤15% · Low: over 15% (DORA 2024 simplified; DORA groups ≤15% as elite/high in some years)",
-  mttr:"Elite: under 1 hr · High: under 1 day · Medium: under 1 week · Low: over 1 week"
-};
-function tierHTML(key,bandArr){
-  var tiers=["Low","Medium","High","Elite"], cls=bandArr[1]>=72?"":bandArr[1]>=45?" mid":" low";
-  return '<div class="tierSeg" role="img" aria-label="DORA tier: '+bandArr[0]+'">'+tiers.map(function(t){
-    return '<span class="'+(t===bandArr[0]?"on"+cls:"")+'">'+t+'</span>'}).join("")+'</div>'+
-    '<p class="srcNote2">'+TIER_TEXT[key]+'. Source: DORA State of DevOps 2024 performance clusters, simplified to four tiers.</p>';
+$("#searchbtn").addEventListener("click",openPal);
+$("#palette").addEventListener("click",function(e){if(e.target===this)closePal()});
+$("#palInput").addEventListener("input",function(){filterPal(this.value)});
+$("#palInput").addEventListener("keydown",function(e){
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();
+  palSel=(palSel+(e.key==="ArrowDown"?1:-1)+palItems.length)%Math.max(1,palItems.length);
+  $$("#palList .palitem").forEach(function(el,i){el.classList.toggle("sel",i===palSel)});}
+ if(e.key==="Enter"&&palItems[palSel]){closePal();palItems[palSel].run()}
+});
+document.addEventListener("keydown",function(e){
+ var typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#palette").classList.contains("open")?closePal():openPal();return}
+ if(e.key==="Escape"){closePal();document.body.classList.remove("navopen");return}
+ if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
+ var nav=NAV.filter(function(n){return n.key===e.key})[0];
+ if(nav)go(nav.id);
+ else if(e.key==="["){document.body.classList.toggle("collapsed");store.set("collapsed",document.body.classList.contains("collapsed"))}
+ else if(e.key.toLowerCase()==="t")toggleTheme();
+ else if(e.key==="/"){e.preventDefault();openPal()}
+});
+/* ---------- shipped additions: landing, alerts, simulator, CSV, export ---------- */
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function provLine(){
+ if(SOURCE.kind==="csv")return "Your CSV ("+esc(SOURCE.file)+"), imported "+esc(SOURCE.asOf)+", stored only in this browser — never uploaded."+
+  (SOURCE.stageEstimated?" Stage split estimated from your active/wait hours; add coding_h, pickup_h, review_h, deploy_h columns for exact stages.":"")+
+  " Team-level only; Flow Pulse does not rank individuals.";
+ return "Sample data for Atlas — Platform, 12 engineers, from mock GitHub and Linear connections. Import your own CSV in Settings to replace it. Team-level only; Flow Pulse does not rank individuals.";
 }
-function doraCard(key,title,valueHTML,delta,bandArr,def){
-  return '<article class="card clickable" data-metric="'+key+'" tabindex="0" role="button" aria-label="Drill into '+title+'"><h3>'+title+seedBadge()+'</h3><div class="metric">'+valueHTML+'</div>'+delta+
-    tierHTML(key,bandArr)+'<p class="def">'+def+'</p><div class="drillHint">Weekly breakdown →</div></article>';
+function invStatus(i,pct){
+ var ranges=[[45,60],[15,30],[10,20],[0,9.99]],r=ranges[i],ok=pct>=r[0]&&pct<=r[1];
+ return '<span class="status '+(ok?"st-met":"st-missed")+'"><i></i>'+(ok?"In range":"Out of range")+'</span>';
 }
-function flowCard(key,title,valueHTML,delta,def){
-  return '<article class="card clickable" data-metric="'+key+'" tabindex="0" role="button" aria-label="Drill into '+title+'"><h3>'+title+seedBadge()+'</h3><div class="metric">'+valueHTML+'</div>'+delta+'<p class="def">'+def+'</p><div class="drillHint">Weekly breakdown →</div></article>';
-}
-
-function overviewHTML(){
-  var m=metrics(state.squad,state.range), c=m.cur, p=m.prev;
-  var leadTxt=c.leadH<48? fmt(c.leadH,0)+'<small> hrs</small>' : fmt(c.leadH/24,1)+'<small> days</small>';
-  var leadPrev=p? p.leadH:null;
-  var pcts=mixPercents(c.mix,c.throughput);
-  var mixBar=MIX.map(function(x){return '<div style="background:'+x.color+';width:'+pcts[x.key]+'%" title="'+x.label+" "+pcts[x.key]+'%"></div>'}).join("");
-  var mixList=MIX.map(function(x){
-    return '<div class="row"><i style="background:'+x.color+'"></i><span class="n">'+x.label+'</span><span class="v">'+fmt(c.mix[x.key])+' items · '+fmt(pcts[x.key],1)+'%</span></div>';
-  }).join("");
-  return ''+
-  '<div class="sectionHead" style="margin-top:0"><h2>DORA scorecard</h2><p>Tiers: DORA State of DevOps 2024 clusters, simplified. Tap any card for its weekly table.</p></div>'+
-  '<div class="grid g4">'+
-    doraCard("freq","Deployment frequency",fmt(c.deployFreq,1)+'<small> /week</small>',deltaHTML(c.deployFreq,p?p.deployFreq:null,"/wk",false,1),band("freq",c.deployFreq/(state.squad==="all"?SQUADS.length:1)),
-      fmt(c.deploys)+' production deploys over '+state.range+' weeks = '+fmt(c.deployFreq,1)+'/week'+(state.squad==="all"?' across 4 squads ('+fmt(c.deployFreq/SQUADS.length,1)+'/week per squad — band assessed per squad).':'.'))+
-    doraCard("lead","Lead time for changes",leadTxt,deltaHTML(c.leadH,leadPrev," hrs",true,0),band("lead",c.leadH),
-      "Commit to production, deploy-weighted across "+fmt(c.deploys)+" deploys ("+fmt(c.leadH,0)+" hrs).")+
-    doraCard("cfr","Change failure rate",fmt(c.cfr*100,1)+'<small>%</small>',deltaHTML(c.cfr*100,p?p.cfr*100:null," pts",true,1),band("cfr",c.cfr),
-      fmt(c.failed)+" of "+fmt(c.deploys)+" deploys caused a failure requiring remediation.")+
-    doraCard("mttr","Time to restore (MTTR)",c.mttrH===null?"—":fmt(c.mttrH,1)+'<small> hrs</small>',deltaHTML(c.mttrH,p?p.mttrH:null," hrs",true,1),band("mttr",c.mttrH),
-      c.incidents? "Incident-weighted mean across "+fmt(c.incidents)+" incidents in the selected squads and range only." : "No incidents in the selected squads and range.")+
-  '</div>'+
-  '<div class="sectionHead"><h2>Flow</h2><p>WIP and aging are the latest week (ending '+esc(WEEK_LABELS[WEEKS-1])+'); the rest cover the range.</p></div>'+
-  '<div class="grid g4">'+
-    flowCard("wip","Work in progress",fmt(c.wip)+'<small> items</small>',deltaHTML(c.wip,p?p.wip:null," items",true,0),
-      "Open items at the end of the latest week. Little's Law: lead time ≈ WIP ÷ throughput.")+
-    flowCard("aging","Aging &gt; 14 days",fmt(c.aging)+'<small> items</small>',deltaHTML(c.aging,p?p.aging:null," items",true,0),
-      fmt(c.wip? c.aging/c.wip*100:0,0)+"% of current WIP has been open more than two weeks.")+
-    flowCard("throughput","Throughput",fmt(c.throughputWk,1)+'<small> /week</small>',deltaHTML(c.throughputWk,p?p.throughputWk:null,"/wk",false,1),
-      fmt(c.throughput)+" items completed over "+state.range+" weeks.")+
-    flowCard("efficiency","Flow efficiency",fmt(c.efficiency*100,0)+'<small>%</small>',deltaHTML(c.efficiency*100,p?p.efficiency*100:null," pts",false,0),
-      "Active time ÷ (active + wait) across completed items. The rest is queueing.")+
-  '</div>'+
-  alertsHTML()+targetsHTML(c)+
-  '<div class="sectionHead"><h2>Investment mix</h2><p>Share of the '+fmt(c.throughput)+' completed items. Percentages sum to 100.0%.</p></div>'+
-  '<div class="grid g2"><article class="card"><h3>Where capacity went '+seedBadge()+'</h3><div class="mixBar" role="img" aria-label="Investment mix bar">'+mixBar+'</div><div class="mixList">'+mixList+'</div></article>'+
-  '<article class="card"><h3>Reading this honestly</h3><p class="assump" style="margin-top:10px">'+(SOURCE.kind==="user"?'These numbers come from <b>your imported CSV</b> ('+esc(SOURCE.file)+'), held in this tab only.':'This is a <b>demo seed</b> modelled on UK BFSI squads, dated '+SEED_AS_OF+' — not live telemetry from any team.')+' Its job is to show the shape of the product and that the arithmetic holds together: deploy frequency is total deploys ÷ weeks, change failure rate is failed ÷ total deploys, MTTR is weighted by incidents <i>inside the current filter</i>, and the mix is counted from the same completed items as throughput.</p><p class="assump">When a real feed is connected, its panel is labelled <span class="badge live"><span class="dot"></span>Live</span> with a fetch time, and it never silently blends into these cards.</p></article></div>';
-}
-
-/* ---------- charts (hand-drawn SVG from the same rows) ---------- */
-function weeklySeries(squadId,fn){
-  var out=[];
-  for(var w=0;w<WEEKS;w++) out.push(fn(rowsFor(squadId,1,WEEKS-1-w)));
-  return out;
-}
-function barChart(values,labels,color,unit){
-  var W=720,H=220,padL=38,padB=26,padT=14,max=Math.max.apply(null,values)*1.15||1;
-  var bw=(W-padL-10)/values.length;
-  var bars=values.map(function(v,i){
-    var h=(H-padB-padT)*v/max, x=padL+i*bw+3, y=H-padB-h;
-    return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(bw-6).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="'+color+'"><title>'+labels[i]+": "+fmt(v,1)+unit+'</title></rect>'+
-      (i%2===0?'<text x="'+(x+bw/2-3).toFixed(1)+'" y="'+(H-8)+'" font-size="10" fill="var(--faint)" text-anchor="middle">'+labels[i]+'</text>':"");
-  }).join("");
-  var grid=[0,0.5,1].map(function(f){
-    var y=H-padB-(H-padB-padT)*f;
-    return '<line x1="'+padL+'" x2="'+(W-6)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(padL-6)+'" y="'+(y+3)+'" font-size="10" fill="var(--faint)" text-anchor="end">'+fmt(max*f,0)+'</text>';
-  }).join("");
-  return '<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Weekly bar chart">'+grid+bars+'</svg>';
-}
-function lineChart(series,labels){
-  var W=720,H=220,padL=38,padB=26,padT=14;
-  var all=series.reduce(function(a,s){return a.concat(s.values)},[]);
-  var max=Math.max.apply(null,all)*1.15||1;
-  var X=function(i){return padL+i*(W-padL-16)/(labels.length-1)};
-  var Y=function(v){return H-padB-(H-padB-padT)*v/max};
-  var grid=[0,0.5,1].map(function(f){
-    var y=H-padB-(H-padB-padT)*f;
-    return '<line x1="'+padL+'" x2="'+(W-6)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(padL-6)+'" y="'+(y+3)+'" font-size="10" fill="var(--faint)" text-anchor="end">'+fmt(max*f,0)+'</text>';
-  }).join("");
-  var lines=series.map(function(s){
-    var pts=s.values.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1)}).join(" ");
-    var dots=s.values.map(function(v,i){return '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="3" fill="'+s.color+'"><title>'+labels[i]+" · "+s.label+": "+fmt(v,1)+'</title></circle>'}).join("");
-    return '<polyline points="'+pts+'" fill="none" stroke="'+s.color+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'+dots;
-  }).join("");
-  var xl=labels.map(function(l,i){return i%2===0?'<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" font-size="10" fill="var(--faint)" text-anchor="middle">'+l+'</text>':""}).join("");
-  return '<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Weekly trend chart">'+grid+lines+xl+'</svg>';
-}
-function trendsHTML(){
-  var dep=weeklySeries(state.squad,function(r){return aggregate(r,1).deploys});
-  var lead=weeklySeries(state.squad,function(r){return aggregate(r,1).leadH});
-  var thr=weeklySeries(state.squad,function(r){return aggregate(r,1).throughput});
-  var wip=weeklySeries(state.squad,function(r){return aggregate(r,1).wip});
-  var cfr=weeklySeries(state.squad,function(r){return aggregate(r,1).cfr*100});
-  return '<div class="grid g2">'+
-    '<article class="card chartWrap"><h3>Deploys per week '+seedBadge()+'</h3>'+barChart(dep,WEEK_LABELS,"var(--accent)"," deploys")+'<p class="def">'+esc(squadName(state.squad))+', week ending dates. Hover a bar for the exact count.</p></article>'+
-    '<article class="card chartWrap"><h3>Lead time, hours (deploy-weighted) '+seedBadge()+'</h3>'+lineChart([{label:"Lead time hrs",values:lead,color:"#175cd3"}],WEEK_LABELS)+'<p class="def">Lower is better. 24 hrs is the DORA Elite threshold.</p></article>'+
-    '<article class="card chartWrap"><h3>Throughput vs WIP '+seedBadge()+'</h3>'+lineChart([{label:"Throughput /wk",values:thr,color:"#0b7a5c"},{label:"WIP",values:wip,color:"#b45309"}],WEEK_LABELS)+'<div class="legend"><span><i style="background:#0b7a5c"></i>Throughput / week</span><span><i style="background:#b45309"></i>WIP at week end</span></div><p class="def">When WIP climbs faster than throughput, lead time follows — Little\'s Law.</p></article>'+
-    '<article class="card chartWrap"><h3>Change failure rate, % '+seedBadge()+'</h3>'+lineChart([{label:"CFR %",values:cfr,color:"#b42318"}],WEEK_LABELS)+'<p class="def">Failed deploys ÷ total deploys each week. Small weekly counts make this jumpy — read the range figure on Overview for the stable number.</p></article>'+
-  '</div>';
-}
-
-/* ---------- squads ---------- */
-function squadsHTML(){
-  var rows=SQUADS.map(function(s){
-    var a=aggregate(rowsFor(s.id,state.range,0),state.range);
-    return {s:s,a:a};
-  });
-  var tot=aggregate(rowsFor("all",state.range,0),state.range);
-  function cells(a){
-    return '<td>'+fmt(a.deployFreq,1)+'</td><td>'+fmt(a.leadH,0)+'h</td><td>'+fmt(a.cfr*100,1)+'%</td><td>'+(a.mttrH===null?"—":fmt(a.mttrH,1)+"h")+'</td><td>'+fmt(a.throughputWk,1)+'</td><td>'+fmt(a.wip)+'</td><td>'+fmt(a.aging)+'</td><td>'+fmt(a.efficiency*100,0)+'%</td>';
-  }
-  var radar=radarHTML(rows);
-  var cards=rows.map(function(r){var a=r.a;return '<div class="squadCard"><h4>'+esc(r.s.name)+'</h4><div class="dom">'+esc(r.s.domain)+' · '+r.s.members+' people</div><dl class="kv">'+
-    '<dt>Deploys/wk</dt><dd>'+fmt(a.deployFreq,1)+'</dd><dt>Lead time</dt><dd>'+fmt(a.leadH,0)+'h</dd><dt>Change failure</dt><dd>'+fmt(a.cfr*100,1)+'%</dd><dt>MTTR</dt><dd>'+(a.mttrH===null?"—":fmt(a.mttrH,1)+"h")+'</dd><dt>Throughput/wk</dt><dd>'+fmt(a.throughputWk,1)+'</dd><dt>WIP / aging</dt><dd>'+fmt(a.wip)+' / '+fmt(a.aging)+'</dd><dt>Efficiency</dt><dd>'+fmt(a.efficiency*100,0)+'%</dd></dl></div>'}).join("");
-  return radar+'<article class="card" style="margin-top:14px"><h3>Last '+state.range+' weeks, to '+esc(WEEK_LABELS[WEEKS-1])+' '+seedBadge()+'</h3><div class="squadCards">'+cards+'</div><div class="tblWrap"><table>'+
-    '<thead><tr><th>Squad</th><th>Deploys/wk</th><th>Lead time</th><th>CFR</th><th>MTTR</th><th>Throughput/wk</th><th>WIP</th><th>Aging &gt;14d</th><th>Efficiency</th></tr></thead><tbody>'+
-    rows.map(function(r){return '<tr><td>'+esc(r.s.name)+'<small>'+esc(r.s.domain)+' · '+r.s.members+' people</small></td>'+cells(r.a)+'</tr>'}).join("")+
-    '<tr class="total"><td>All squads<small>Derived from the same rows — rates re-weighted, not averaged</small></td>'+cells(tot)+'</tr>'+
-    '</tbody></table></div><p class="def">Check the maths: total deploys '+fmt(tot.deploys)+' ÷ '+state.range+' weeks = '+fmt(tot.deployFreq,1)+'/week; '+fmt(tot.failed)+' failed ÷ '+fmt(tot.deploys)+' = '+fmt(tot.cfr*100,1)+'% CFR; MTTR weighted across '+fmt(tot.incidents)+' incidents. WIP and aging are the latest week only.</p></article>';
-}
-/* ---------- simulator: baseline first, model stated ---------- */
-var LEVERS=[
-  {key:"wip",label:"WIP limit change",min:-40,max:20,step:5,unit:"%",help:"Cap work in progress. Less WIP at the same throughput means shorter lead time (Little's Law), but starving the team cuts throughput."},
-  {key:"batch",label:"Batch size change",min:-50,max:25,step:5,unit:"%",help:"Smaller batches deploy more often and fail less per change, at the cost of more deploy overhead."},
-  {key:"auto",label:"Test & deploy automation",min:0,max:60,step:5,unit:" pts",help:"Added automation coverage. Cuts change failures and restore time; no direct effect on throughput in this model."},
-  {key:"review",label:"Review capacity change",min:-20,max:50,step:5,unit:"%",help:"More reviewer time shortens wait time, lifting flow efficiency and throughput slightly."}
-];
-function simulate(base,sim){
-  /* Stated model — every coefficient is visible in the assumptions panel.
-     throughput: WIP cuts below -25% starve (-0.4% per extra point);
-                 review capacity +0.15% throughput per +1%.
-     lead time : Little's Law, WIP' / throughput' scaled to baseline lead.
-     deployFreq: batch -1% => +0.8% deploys (smaller, more frequent).
-     CFR       : batch -1% => -0.5% relative; automation -0.6% relative per point.
-     MTTR      : automation -0.8% relative per point.
-     efficiency: wait time falls 0.5% per +1% review capacity. */
-  var wipF=1+sim.wip/100;
-  var starve=sim.wip<-25? 1+(sim.wip+25)*0.004 : 1;
-  var thrF=starve*(1+sim.review*0.0015);
-  var throughputWk=base.throughputWk*thrF;
-  var wip=base.wip*wipF;
-  var leadH=base.leadH*(wipF/thrF);
-  var deployFreq=base.deployFreq*(1-sim.batch*0.008);
-  var cfr=Math.max(0.005,base.cfr*(1+sim.batch*0.005)*(1-sim.auto*0.006));
-  var mttrH=base.mttrH===null?null:Math.max(0.3,base.mttrH*(1-sim.auto*0.008));
-  var waitF=1-sim.review*0.005;
-  var eff=base.efficiency/(base.efficiency+(1-base.efficiency)*waitF);
-  return {wip:wip,throughputWk:throughputWk,leadH:leadH,deployFreq:deployFreq,cfr:cfr,mttrH:mttrH,efficiency:eff};
-}
-function simulatorHTML(){
-  var base=metrics(state.squad,state.range).cur;
-  var moved=LEVERS.some(function(l){return state.sim[l.key]!==0});
-  var sliders=LEVERS.map(function(l){
-    var v=state.sim[l.key];
-    return '<div class="sliderRow"><div class="lab"><label for="sim-'+l.key+'">'+l.label+'</label><output id="out-'+l.key+'">'+(v>0?"+":"")+v+l.unit+'</output></div><p>'+l.help+'</p>'+
-      '<input type="range" id="sim-'+l.key+'" data-lever="'+l.key+'" min="'+l.min+'" max="'+l.max+'" step="'+l.step+'" value="'+v+'" aria-label="'+l.label+'"></div>';
-  }).join("");
-  return '<div class="simGrid"><article class="card"><h3>Levers '+seedBadge()+'</h3>'+
-    '<p class="def" style="margin:8px 0 0">Baseline is '+esc(squadName(state.squad))+', last '+state.range+' weeks. All levers start at zero — the projection equals the baseline until you move one.</p>'+sliders+
-    '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost" id="simReset" type="button" '+(moved?"":"disabled")+'>Reset to baseline</button></div></article>'+
-    '<div style="display:grid;gap:14px;align-content:start"><article class="card"><h3>Projected vs baseline <span class="badge '+(moved?"live":"off")+'">'+(moved?"Model estimate":"At baseline")+'</span></h3><div id="simOut"></div></article>'+
-    '<article class="card"><h3>Model assumptions — read before quoting</h3><div class="assump"><ul>'+
-    '<li>Lead time follows Little\'s Law: <code>lead ∝ WIP ÷ throughput</code>, scaled to the baseline.</li>'+
-    '<li>Cutting WIP more than 25% starves throughput by 0.4% per extra point — the model penalises over-tightening.</li>'+
-    '<li>Batch size −1% → deploys +0.8%, change failure rate −0.5% relative.</li>'+
-    '<li>Automation +1 pt → CFR −0.6% relative, MTTR −0.8% relative. No throughput effect is claimed.</li>'+
-    '<li>Review capacity +1% → wait time −0.5%, throughput +0.15%.</li>'+
-    '<li>These coefficients are planning heuristics, not measured effects from your teams. Treat output as a conversation starter, not a forecast.</li>'+
-    '</ul></div></article></div></div>';
-}
-function renderSimOut(){
-  var base=metrics(state.squad,state.range).cur;
-  var p=simulate(base,state.sim);
-  function row(k,b,v,fmtFn,lowerBetter){
-    var diff=v-b, cls=Math.abs(diff)<1e-9?"flat":((lowerBetter?diff<0:diff>0)?"good":"bad");
-    return '<div class="projRow"><span class="k">'+k+'</span><span class="vals">'+fmtFn(b)+'<span class="arrow">→</span><b>'+fmtFn(v)+'</b> <span class="delta '+cls+'" style="display:inline">'+(Math.abs(diff)<1e-9?"no change":(diff>0?"+":"−")+fmtFn(Math.abs(diff)))+'</span></span></div>';
-  }
-  $("#simOut").innerHTML=
-    row("Lead time",base.leadH,p.leadH,function(x){return fmt(x,0)+"h"},true)+
-    row("Deploy frequency",base.deployFreq,p.deployFreq,function(x){return fmt(x,1)+"/wk"},false)+
-    row("Change failure rate",base.cfr*100,p.cfr*100,function(x){return fmt(x,1)+"%"},true)+
-    (base.mttrH!==null?row("MTTR",base.mttrH,p.mttrH,function(x){return fmt(x,1)+"h"},true):"")+
-    row("Throughput",base.throughputWk,p.throughputWk,function(x){return fmt(x,1)+"/wk"},false)+
-    row("WIP",base.wip,p.wip,function(x){return fmt(x,0)},true)+
-    row("Flow efficiency",base.efficiency*100,p.efficiency*100,function(x){return fmt(x,0)+"%"},false);
-}
-function wireSimulator(){
-  renderSimOut();
-  document.querySelectorAll("[data-lever]").forEach(function(input){
-    input.addEventListener("input",function(){
-      var lever=LEVERS.find(function(l){return l.key===input.dataset.lever});
-      state.sim[lever.key]=+input.value;
-      $("#out-"+lever.key).textContent=(input.value>0?"+":"")+input.value+lever.unit;
-      renderSimOut();
-      var moved=LEVERS.some(function(l){return state.sim[l.key]!==0});
-      $("#simReset").disabled=!moved;
-    });
-  });
-  var reset=$("#simReset");
-  if(reset) reset.addEventListener("click",function(){
-    state.sim={wip:0,batch:0,auto:0,review:0}; render(false); toast("Simulator back at baseline");
-  });
-}
-
-/* ---------- integrations: live, separate, labelled ---------- */
-var gh={repo:store.get("ghRepo","layyzee/apex-agile"),data:null,error:null,loading:false,fetchedAt:null};
-function integrationsHTML(){
-  var ghBody="";
-  if(gh.loading) ghBody='<div class="skel" style="min-height:110px;margin-top:14px" aria-label="Loading GitHub data"></div>';
-  else if(gh.error) ghBody='<div class="err">'+esc(gh.error)+'</div><p class="note">Check the owner/repo spelling and that the repository is public. Unauthenticated GitHub API calls are rate-limited to 60/hour per IP.</p>';
-  else if(gh.data){
-    var d=gh.data;
-    ghBody='<dl class="kv">'+
-      '<dt>Repository</dt><dd>'+esc(d.full_name)+'</dd>'+
-      '<dt>Stars / forks</dt><dd>'+fmt(d.stargazers_count)+' / '+fmt(d.forks_count)+'</dd>'+
-      '<dt>Open issues</dt><dd>'+fmt(d.open_issues_count)+'</dd>'+
-      '<dt>Default branch</dt><dd>'+esc(d.default_branch)+'</dd>'+
-      '<dt>Last push</dt><dd>'+esc(new Date(d.pushed_at).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+'</dd>'+
-      (d.commits30!==null?'<dt>Commits, last 30 days</dt><dd>'+fmt(d.commits30)+(d.commitsCapped?"+ (page cap)":"")+'</dd>':"")+
-      '</dl><p class="note">Fetched '+esc(gh.fetchedAt)+' from api.github.com. Shown for context only — commit counts are not deployments, so nothing here feeds the DORA scorecard.</p>';
-  } else ghBody='<p class="note">Nothing fetched yet this session. Enter a public repository and fetch — the result appears here only.</p>';
-
-  return '<div class="intGrid">'+csvCardHTML()+
-  '<article class="card"><div class="intHead"><div><h3>GitHub</h3><p>Public repository activity, fetched live in your browser.</p></div>'+
-    '<span class="badge '+(gh.data?"live":"off")+'"><span class="dot"></span>'+(gh.data?"GitHub live":"Not fetched")+'</span></div>'+
-    '<form class="repoForm" id="ghForm"><input id="ghRepo" value="'+esc(gh.repo)+'" placeholder="owner/repository" aria-label="GitHub repository, owner slash name" autocomplete="off" spellcheck="false">'+
-    '<button class="btn" type="submit" '+(gh.loading?"disabled":"")+'>'+(gh.loading?"Fetching…":"Fetch live")+'</button></form>'+ghBody+'</article>'+
-
-  '<article class="card"><div class="intHead"><div><h3>Apex Agile</h3><p>Issue flow from your Apex workspace — throughput, WIP and aging from real boards.</p></div>'+
-    '<span class="badge off"><span class="dot"></span>Not connected</span></div>'+
-    '<p class="note" style="margin-top:14px">No Apex workspace is connected to this preview, so no Apex numbers are shown — inventing them would repeat the exact fault this revamp fixes. When connected, Apex flow metrics will appear in this panel with their own <span class="badge live"><span class="dot"></span>Apex live</span> label and sync time, alongside — never blended into — the seed scorecard until you choose it as the source.</p>'+
-    '<p class="note"><a href="https://apex-agile.vercel.app" target="_blank" rel="noopener" style="color:var(--accent-ink);font-weight:700">Open Apex Agile ↗</a></p></article>'+
-
-  '<article class="card"><div class="intHead"><div><h3>Demo seed</h3><p>The dataset behind Overview, Trends, Squads and the simulator baseline.</p></div>'+seedBadge()+'</div>'+
-    '<dl class="kv"><dt>Squads</dt><dd>4 (UK BFSI model)</dd><dt>Window</dt><dd>12 weeks to 28 Dec 2026</dd><dt>Rows</dt><dd>48 squad-weeks</dd><dt>Derivation</dt><dd>One model, no typed totals</dd></dl>'+
-    '<p class="note">Replacing the seed with a real feed means swapping the row source; every derivation, band and chart stays as-is.</p></article>'+
-
-  '<article class="card"><div class="intHead"><div><h3>Provenance rules</h3><p>How this page keeps sources honest.</p></div></div><div class="assump"><ul>'+
-    '<li>Every metric card carries its source badge and date.</li>'+
-    '<li>Live feeds render in their own panels with fetch times; they never overwrite seed metrics.</li>'+
-    '<li>Exports stamp source, filter and date into the brief itself.</li>'+
-    '<li>Filters apply to MTTR and CFR too — nothing leaks across squads or ranges.</li>'+
-    '</ul></div></article></div>';
-}
-function wireIntegrations(){
-  wireCSV();
-  var form=$("#ghForm"); if(!form) return;
-  form.addEventListener("submit",function(e){
-    e.preventDefault();
-    var repo=$("#ghRepo").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\/$/,"");
-    if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){ gh.error="Enter a repository as owner/name, for example layyzee/apex-agile."; gh.data=null; render(false); return; }
-    gh.repo=repo; store.set("ghRepo",repo); gh.loading=true; gh.error=null; render(false);
-    var since=new Date(Date.now()-30*864e5).toISOString();
-    Promise.all([
-      fetch("https://api.github.com/repos/"+repo).then(function(r){ if(!r.ok) throw new Error(r.status===404?"Repository not found (or it is private).":r.status===403?"GitHub rate limit reached — try again later.":"GitHub returned "+r.status+"."); return r.json(); }),
-      fetch("https://api.github.com/repos/"+repo+"/commits?since="+since+"&per_page=100").then(function(r){ return r.ok? r.json():null; }).catch(function(){return null})
-    ]).then(function(res){
-      gh.data=res[0];
-      gh.data.commits30=Array.isArray(res[1])? res[1].length : null;
-      gh.data.commitsCapped=Array.isArray(res[1])&&res[1].length>=100;
-      gh.fetchedAt=new Date().toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-      gh.loading=false; render(false); toast("GitHub data fetched — see Integrations panel");
-    }).catch(function(err){
-      gh.loading=false; gh.data=null; gh.error=err.message||"Could not reach GitHub."; render(false);
-    });
-  });
-}
-
-/* ---------- export brief ---------- */
-function briefText(){
-  var m=metrics(state.squad,state.range), c=m.cur;
-  var pcts=mixPercents(c.mix,c.throughput);
-  var lines=[
-    "Flow Pulse — metrics brief",
-    SOURCE.kind==="user"? "Source: YOUR CSV ("+SOURCE.file+"), imported "+SOURCE.asOf+" — held in-session only" : "Source: DEMO SEED as of "+SEED_AS_OF+" (not live telemetry)",
-    "Scope: "+squadName(state.squad)+" · last "+state.range+" weeks to "+WEEK_LABELS[WEEKS-1],
-    "Exported: "+new Date().toLocaleString("en-GB"),
-    "",
-    "DORA",
-    "- Deployment frequency: "+fmt(c.deployFreq,1)+"/week ("+fmt(c.deploys)+" deploys ÷ "+state.range+" weeks) ["+band("freq",c.deployFreq/(state.squad==="all"?SQUADS.length:1))[0]+"]",
-    "- Lead time for changes: "+fmt(c.leadH,0)+" hrs ["+band("lead",c.leadH)[0]+"]",
-    "- Change failure rate: "+fmt(c.cfr*100,1)+"% ("+fmt(c.failed)+" of "+fmt(c.deploys)+") ["+band("cfr",c.cfr)[0]+"]",
-    "- Time to restore: "+(c.mttrH===null?"no incidents":fmt(c.mttrH,1)+" hrs across "+fmt(c.incidents)+" incidents")+" ["+band("mttr",c.mttrH)[0]+"]",
-    "",
-    "Flow",
-    "- WIP (latest week): "+fmt(c.wip)+" items, "+fmt(c.aging)+" aging >14 days",
-    "- Throughput: "+fmt(c.throughputWk,1)+"/week ("+fmt(c.throughput)+" items)",
-    "- Flow efficiency: "+fmt(c.efficiency*100,0)+"%",
-    "",
-    "Investment mix (of "+fmt(c.throughput)+" completed items, sums to 100.0%)",
-    MIX.map(function(x){return "- "+x.label+": "+fmt(pcts[x.key],1)+"% ("+fmt(c.mix[x.key])+" items)"}).join("\n")
-  ];
-  lines.push("","Targets & agreements");
-  TARGETS.forEach(function(t){var v=t.get(c),st=targetStatus(t,v);lines.push("- "+t.label+": now "+fmt(v,t.digits)+t.unit+" vs target "+(t.op==="max"?"≤":"≥")+" "+fmt(t.value,t.digits)+t.unit+" — "+st.label)});
-  var al=computeAlerts();
-  lines.push("","Alerts ("+al.length+")");
-  if(!al.length) lines.push("- None: no weekly metric is 1.5σ or more from its mean in the bad direction.");
-  al.forEach(function(a){lines.push("- ["+a.sev+"] "+a.title+" — "+a.detail)});
-  if(gh.data) lines.push("","GitHub (live, fetched "+gh.fetchedAt+", separate from the metrics above)","- "+gh.data.full_name+": "+fmt(gh.data.stargazers_count)+" stars, "+fmt(gh.data.open_issues_count)+" open issues, last push "+gh.data.pushed_at.slice(0,10));
-  return lines.join("\n");
-}
-function wireExport(){
-  var dlg=$("#exportDlg");
-  $("#exportBtn").addEventListener("click",function(){
-    $("#exportText").textContent=briefText();
-    if(typeof dlg.showModal==="function") dlg.showModal(); else dlg.setAttribute("open","");
-  });
-  $("#exportClose").addEventListener("click",function(){dlg.close()});
-  $("#exportCopy").addEventListener("click",function(){
-    var text=briefText();
-    if(navigator.clipboard&&navigator.clipboard.writeText)
-      navigator.clipboard.writeText(text).then(function(){toast("Brief copied — source and date included")},function(){toast("Copy blocked — use Download instead")});
-    else toast("Copy unavailable here — use Download instead");
-  });
-  $("#exportDownload").addEventListener("click",function(){
-    var blob=new Blob([briefText()],{type:"text/markdown"});
-    var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-    a.download="flow-pulse-brief-"+state.squad+"-"+state.range+"w.md"; a.click();
-    setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
-    toast("Brief downloaded");
-  });
-}
-
-/* ---------- render ---------- */
-function skeletonHTML(){
-  return '<div class="grid g4" aria-label="Loading metrics"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>'+
-         '<div class="grid g2" style="margin-top:14px"><div class="skel" style="min-height:200px"></div><div class="skel" style="min-height:200px"></div></div>';
-}
-var renderSeq=0;
-function render(withSkeleton){
-  renderNav();
-  var v=VIEWS.find(function(x){return x.id===state.view})||VIEWS[0];
-  $("#viewTitle").textContent=v.label;
-  $("#viewSub").textContent=v.sub;
-  $("#filters").style.display=(state.view==="integrations")?"none":"flex";
-  $("#provBar").innerHTML=provBarHTML();
-  var rsb=$("#restoreSeed"); if(rsb) rsb.addEventListener("click",restoreSeed);
-  var seq=++renderSeq;
-  var paint=function(){
-    if(seq!==renderSeq) return;
-    var html= state.view==="overview"?overviewHTML()
-            : state.view==="trends"?trendsHTML()
-            : state.view==="squads"?squadsHTML()
-            : state.view==="simulator"?simulatorHTML()
-            : integrationsHTML();
-    $("#content").innerHTML=html;
-    wireCards(); wireTargets();
-    var rs=$("#restoreSeed"); if(rs) rs.addEventListener("click",restoreSeed);
-    if(state.view==="simulator") wireSimulator();
-    if(state.view==="integrations") wireIntegrations();
-  };
-  if(withSkeleton){ $("#content").innerHTML=skeletonHTML(); setTimeout(paint,260); }
-  else paint();
-}
-
-
-/* ---------- alerts: derived anomalies, never typed ---------- */
 function computeAlerts(){
-  var alerts=[];
-  Object.keys(METRICS).forEach(function(key){
-    var m=METRICS[key];
-    var vals=weeklySeries(state.squad,function(r){return m.get(aggregate(r,1))});
-    var clean=vals.filter(function(v){return v!==null&&isFinite(v)});
-    if(clean.length<4) return;
-    var mean=clean.reduce(function(a,b){return a+b},0)/clean.length;
-    var sd=Math.sqrt(clean.reduce(function(a,b){return a+(b-mean)*(b-mean)},0)/clean.length);
-    if(!sd) return;
-    vals.forEach(function(v,i){
-      if(v===null||!isFinite(v)) return;
-      var z=(v-mean)/sd, bad=m.lower? z : -z;
-      if(bad>=1.5) alerts.push({sev:bad>=2.2?"high":"med",z:bad,
-        title:m.label+" anomaly — week ending "+WEEK_LABELS[i],
-        detail:fmt(v,m.digits)+m.unit+" vs "+WEEKS+"-week mean "+fmt(mean,m.digits)+m.unit+" ("+fmt(bad,1)+"σ in the bad direction, "+esc(squadName(state.squad))+"). Derived from the same rows as the scorecard."});
-    });
-  });
-  /* squad-level guardrails */
-  SQUADS.forEach(function(sq){
-    var a=aggregate(rowsFor(sq.id,state.range,0),state.range);
-    if(a.cfr>0.15) alerts.push({sev:"high",z:3,title:sq.name+": change failure rate above 15%",
-      detail:fmt(a.cfr*100,1)+"% ("+fmt(a.failed)+" of "+fmt(a.deploys)+" deploys, last "+state.range+" weeks) — DORA Low tier. Smaller batches or more automation are the usual levers; try them in the Simulator."});
-    if(a.wip&&a.aging/a.wip>0.25) alerts.push({sev:"med",z:2,title:sq.name+": over a quarter of WIP is aging",
-      detail:fmt(a.aging)+" of "+fmt(a.wip)+" open items are older than 14 days ("+fmt(a.aging/a.wip*100,0)+"%). Aging work inflates lead time before it shows in throughput."});
-  });
-  return alerts.sort(function(a,b){return b.z-a.z}).slice(0,6);
+ var x=d(),a=x.agree,out=[];
+ if(a.pickup>state.targets.pickup)out.push({sev:"High",cls:"st-missed",title:"Review pickup is above the team target",
+  detail:"Median first review "+a.pickup.toFixed(1)+"h vs a "+state.targets.pickup+"h agreement — "+a.pickupWithin+"% of PRs inside target. This is waiting, not work."});
+ if(parseFloat(x.cfr)>15)out.push({sev:"High",cls:"st-missed",title:"Change failure rate above 15%",
+  detail:x.failed+" of "+x.deploys+" deploys failed ("+x.cfr+"%) — DORA Low tier. Smaller batches or more automation are the usual levers; try them in the Simulator."});
+ else if(String(x.cfrTrend).indexOf("+")===0)out.push({sev:"Watch",cls:"st-high",title:"Change failure rate is rising",
+  detail:x.cfr+"% this period ("+x.cfrTrend+" vs "+x.prev+"). "+x.cfrCause});
+ var ip=pcts(x.inv);
+ if(ip[3]>=10)out.push({sev:"Watch",cls:"st-high",title:"Unplanned work is at or over its ceiling",
+  detail:ip[3]+"% of merged PRs were unplanned, against a target of under 10%. Something planned has to give, explicitly."});
+ if(a.pr!==null&&a.pr!==undefined&&a.pr>state.targets.pr)out.push({sev:"Watch",cls:"st-high",title:"Median PR size is over the agreement",
+  detail:a.pr+" lines vs a "+state.targets.pr+"-line target. Larger PRs wait longer for pickup and review."});
+ if(parseFloat(x.rec)>60)out.push({sev:"Watch",cls:"st-high",title:"Recovery is slower than an hour",
+  detail:"Median failed-deploy recovery is "+x.rec+" minutes. A tested rollback path is what makes frequent deploys safe."});
+ return out;
 }
 function alertsHTML(){
-  var al=computeAlerts();
-  var body=al.length? '<div class="alertList">'+al.map(function(a){
-      return '<div class="alertRow"><span class="sev '+a.sev+'">'+(a.sev==="high"?"High":"Watch")+'</span><div><b>'+esc(a.title)+'</b><p>'+a.detail+'</p></div></div>'}).join("")+'</div>'
-    : '<div class="emptyState"><b>No anomalies in this slice</b>No weekly metric sits 1.5σ or more from its mean in the bad direction, and no squad breaches the CFR or aging guardrails.</div>';
-  return '<div class="sectionHead"><h2>Alerts</h2><p>Derived: weekly z-scores (≥1.5σ, bad direction) plus squad guardrails. Nothing here is hand-written.</p></div>'+
-    '<article class="card"><h3>Needs attention '+seedBadge()+'</h3>'+body+'</article>';
+ var al=computeAlerts();
+ var body=al.length?al.map(function(a){
+   return '<div class="alertrow"><span class="status '+a.cls+'"><i></i>'+a.sev+'</span><div><b>'+a.title+'</b><p>'+a.detail+'</p></div></div>'}).join("")
+  :'<p class="muted">Nothing needs attention this period — every agreement and guardrail is inside its line.</p>';
+ return '<div class="section"><h2>Needs attention</h2><p class="hint">Derived from the same numbers above and your working agreements — nothing here is hand-written.</p>'+body+'</div>';
 }
-/* ---------- targets & agreements (session-only, editable) ---------- */
-var TARGETS=[
-  {key:"cfr",label:"Change failure rate",op:"max",value:10,unit:"%",digits:1,get:function(c){return c.cfr*100}},
-  {key:"lead",label:"Lead time",op:"max",value:48,unit:"h",digits:0,get:function(c){return c.leadH}},
-  {key:"agingPct",label:"Aging share of WIP",op:"max",value:15,unit:"%",digits:1,get:function(c){return c.wip?c.aging/c.wip*100:0}},
-  {key:"eff",label:"Flow efficiency",op:"min",value:30,unit:"%",digits:1,get:function(c){return c.efficiency*100}},
-  {key:"freq",label:"Deploy frequency (per squad)",op:"min",value:5,unit:"/wk",digits:1,get:function(c){return c.deployFreq/(state.squad==="all"?SQUADS.length:1)}},
-  {key:"mttr",label:"MTTR",op:"max",value:6,unit:"h",digits:1,get:function(c){return c.mttrH===null?0:c.mttrH}}
-];
-function targetStatus(t,v){
-  var met=t.op==="max"? v<=t.value : v>=t.value;
-  if(met) return {cls:"met",label:"Met"};
-  var over=t.op==="max"? (v-t.value)/Math.abs(t.value||1) : (t.value-v)/Math.abs(t.value||1);
-  return over<=0.15? {cls:"risk",label:"At risk"} : {cls:"breach",label:"Breached"};
+function landingHTML(){
+ var x=d(),total=x.stages.reduce(function(a,b){return a+b},0);
+ if(state.demoPickup===null)state.demoPickup=x.agree.pickup;
+ var demo=Math.max(1,Math.min(16,state.demoPickup));
+ var newLead=total-x.stages[1]+demo,sp=pcts([x.stages[0],demo,x.stages[2],x.stages[3]]);
+ var widths=[x.stages[0],demo,x.stages[2],x.stages[3]].map(function(v){return v/newLead*100});
+ var bar=STAGES.map(function(s,i){return '<button data-stage="'+i+'" style="background:'+s.color+';width:'+widths[i]+'%" aria-label="'+s.name+'"></button>'}).join("");
+ return '<section class="view on"><div class="hero">'+
+ '<p class="eyebrow">Flow Pulse · DORA and flow metrics</p>'+
+ '<h1>Find the <span class="hl">wait</span> in your delivery flow.</h1>'+
+ '<p class="sub">Most teams do not have a coding-speed problem. They have a queue nobody named. Flow Pulse reads your deploys and pull requests, splits lead time by stage, and puts the bottleneck in the first sentence — with the evidence underneath it.</p>'+
+ '<div class="heroacts"><button class="btn primary" data-go="brief">Open the Pulse Brief</button>'+
+ '<button class="btn" data-go="settings">Import your CSV</button></div>'+
+ '<p class="prov">'+provLine()+'</p></div>'+
+ '<div class="demo"><h2>Try it: what if pickup wait changed?</h2>'+
+ '<p class="hint" style="color:var(--muted);font-size:13.5px;margin-top:4px">Drag the median time a PR waits for its first review. Lead time below is this period’s stage split ('+x.range+') with only pickup changed — arithmetic, not a forecast.</p>'+
+ '<div class="stagebar" role="group" aria-label="Lead time by stage, demo">'+bar+'</div>'+
+ '<div class="stagegrid">'+STAGES.map(function(s,i){
+   var h=i===1?demo:x.stages[i];
+   return '<button class="stagecell" data-stage="'+i+'"><span class="dot" style="background:'+s.color+'"></span><span class="sname">'+s.name+'</span><div class="shours">'+h.toFixed(1)+'h</div><div class="smeta">'+sp[i]+'% of lead time</div></button>'}).join("")+'</div>'+
+ '<label class="small muted" for="demoPickup" style="display:block;margin-top:20px;font-weight:600;color:var(--ink)">Median pickup wait: <span id="demoPickupVal">'+demo.toFixed(1)+'h</span></label>'+
+ '<input type="range" id="demoPickup" min="1" max="16" step="0.5" value="'+demo+'" aria-label="Median pickup wait in hours">'+
+ '<div class="demoline"><div><b>'+total.toFixed(0)+'h → '+newLead.toFixed(0)+'h</b><span>median lead time, before → after</span></div>'+
+ '<div><b>'+(newLead<total?"−":"+")+Math.abs(Math.round((newLead-total)/total*100))+'%</b><span>from pickup wait alone, nobody coding faster</span></div></div></div>'+
+ '<div class="section"><h2>What it shows</h2><div class="featgrid">'+
+ '<div class="feat"><h3>The bottleneck, first</h3><p>One sentence naming the constraint stage, then the four DORA metrics with tier, trend and cause.</p></div>'+
+ '<div class="feat"><h3>Where lead time goes</h3><p>Coding, pickup, review and deploy as one bar that sums to lead time — waiting separated from work.</p></div>'+
+ '<div class="feat"><h3>Working agreements</h3><p>Targets the team set for itself, measured at team level. No individual rankings, ever.</p></div>'+
+ '<div class="feat"><h3>Honest provenance</h3><p>Sample data is labelled sample. Your CSV is parsed and stored only in your browser. Mock integrations say Mock.</p></div>'+
+ '</div></div>'+
+ '<div class="section"><h2>Pricing</h2><p class="hint">Mock pricing for illustration — Flow Pulse is not sold today and there is nothing to buy or sign up for.</p>'+
+ '<div class="pricegrid">'+
+ '<div class="price"><span class="status st-met"><i></i>Available now</span><div class="amt">Free</div><p class="muted small">Everything on this site.</p><ul><li>Pulse Brief, deploys, agreements, investment</li><li>CSV import, stored in your browser</li><li>Baseline simulator with stated assumptions</li></ul></div>'+
+ '<div class="price"><span class="status st-high"><i></i>Mock — not sold</span><div class="amt">Team</div><p class="muted small">Illustrative only; no price, no checkout.</p><ul><li>Live GitHub / Linear / PagerDuty connections</li><li>Shared workspaces and history</li><li>Alerts to Slack or email</li></ul></div>'+
+ '</div></div>'+
+ '<div class="foot"><span>Flow Pulse — by Balaji Palani. Runs on free tiers.</span><span>'+(SOURCE.kind==="csv"?"Showing your CSV.":"Showing labelled sample data.")+'</span></div>'+
+ '</section>';
 }
-function targetsHTML(c){
-  return '<div class="sectionHead"><h2>Targets &amp; agreements</h2><p>Edit a target and status re-derives instantly. At risk = within 15% past the line. Kept for this session only.</p></div>'+
-  '<article class="card"><h3>Working agreements '+seedBadge()+'</h3><div class="targetGrid">'+TARGETS.map(function(t){
-    var v=t.get(c),st=targetStatus(t,v);
-    return '<div class="targetRow"><div class="tHead"><span>'+t.label+'</span><span class="status '+st.cls+'">'+st.label+'</span></div>'+
-      '<div class="tVals"><span>Now <span class="now">'+fmt(v,t.digits)+t.unit+'</span></span><span>Target '+(t.op==="max"?"≤":"≥")+'</span>'+
-      '<input type="number" step="any" min="0" value="'+t.value+'" data-target="'+t.key+'" aria-label="Target for '+t.label+'"><span>'+t.unit+'</span></div></div>';
-  }).join("")+'</div></article>';
+var LEVERS=[
+ {key:"wip",label:"WIP limit change",min:-50,max:25,step:5,unit:"%",help:"Fewer items in flight shortens lead time (Little’s Law). Cutting past −25% starts to starve throughput in this model."},
+ {key:"batch",label:"Batch size change",min:-50,max:25,step:5,unit:"%",help:"Smaller batches deploy more often and fail less often."},
+ {key:"auto",label:"Automation added",min:0,max:50,step:5,unit:" pts",help:"More pipeline checks, config validation and automated rollback."},
+ {key:"review",label:"Review capacity change",min:-20,max:50,step:5,unit:"%",help:"More reviewer time shortens pickup wait, lifting flow efficiency and throughput slightly."}];
+function simBase(){
+ var x=d(),total=x.stages.reduce(function(a,b){return a+b},0);
+ return {leadH:total,freq:parseFloat(x.freq),cfr:parseFloat(x.cfr),rec:parseFloat(x.rec),
+  throughputWk:x.prs/(+state.period/7),wip:x.wip||30,eff:(total-x.stages[1])/total,pickup:x.stages[1]};
 }
-function wireTargets(){
-  document.querySelectorAll("[data-target]").forEach(function(inp){
-    inp.addEventListener("change",function(){
-      var t=TARGETS.find(function(x){return x.key===inp.dataset.target});
-      var v=parseFloat(inp.value);
-      if(!isFinite(v)||v<0){toast("Target must be a number ≥ 0");render(false);return}
-      t.value=v; render(false); toast(t.label+" target set to "+v+t.unit+" — status re-derived");
-    });
-  });
+function simulate(base,sim){
+ var wipF=1+sim.wip/100,starve=sim.wip<-25?1+(sim.wip+25)*0.004:1;
+ var thrF=starve*(1+sim.review*0.0015);
+ var waitF=Math.max(0.1,1-sim.review*0.005);
+ return {wip:base.wip*wipF,throughputWk:base.throughputWk*thrF,
+  leadH:base.leadH*(wipF/thrF),freq:base.freq*(1-sim.batch*0.008),
+  cfr:Math.max(0.5,base.cfr*(1+sim.batch*0.005)*(1-sim.auto*0.006)),
+  rec:Math.max(5,base.rec*(1-sim.auto*0.008)),
+  eff:base.eff/(base.eff+(1-base.eff)*waitF)};
 }
-/* ---------- squad radar + comparison bars ---------- */
-var SQUAD_COLORS=["#0b7a5c","#175cd3","#b45309","#9333ea","#b42318","#0e7490"];
-function radarHTML(rows){
-  var axes=[{label:"Deploys",get:function(a){return a.deployFreq},inv:false},
-            {label:"Lead (inv)",get:function(a){return a.leadH},inv:true},
-            {label:"CFR (inv)",get:function(a){return a.cfr},inv:true},
-            {label:"Throughput",get:function(a){return a.throughputWk},inv:false},
-            {label:"Efficiency",get:function(a){return a.efficiency},inv:false}];
-  var norm=axes.map(function(ax){
-    var vals=rows.map(function(r){return ax.get(r.a)}), mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals);
-    return vals.map(function(v){var f=mx===mn?0.6:(v-mn)/(mx-mn); return 0.15+0.85*(ax.inv?1-f:f)});
-  });
-  var cx=200,cy=170,R=118;
-  var pt=function(i,f){var ang=-Math.PI/2+i*2*Math.PI/axes.length;return (cx+Math.cos(ang)*R*f).toFixed(1)+","+(cy+Math.sin(ang)*R*f).toFixed(1)};
-  var rings=[0.33,0.66,1].map(function(f){return '<polygon points="'+axes.map(function(_,i){return pt(i,f)}).join(" ")+'" fill="none" stroke="var(--line)"/>'}).join("");
-  var spokes=axes.map(function(ax,i){var p=pt(i,1).split(","),lp=pt(i,1.18).split(",");
-    return '<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="var(--line)"/><text x="'+lp[0]+'" y="'+lp[1]+'" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="middle">'+ax.label+'</text>'}).join("");
-  var polys=rows.map(function(r,ri){
-    return '<polygon points="'+axes.map(function(_,i){return pt(i,norm[i][ri])}).join(" ")+'" fill="'+SQUAD_COLORS[ri%6]+'22" stroke="'+SQUAD_COLORS[ri%6]+'" stroke-width="2"><title>'+esc(r.s.name)+'</title></polygon>';
-  }).join("");
-  var legend=rows.map(function(r,ri){return '<span><i style="background:'+SQUAD_COLORS[ri%6]+'"></i>'+esc(r.s.name)+'</span>'}).join("");
-  var bars=rows.map(function(r,ri){
-    var score=axes.reduce(function(sum,_,i){return sum+norm[i][ri]},0)/axes.length*100;
-    return '<div class="cmpRow"><div class="lab"><span>'+esc(r.s.name)+'</span><span class="mono">'+fmt(score,0)+' / 100</span></div><div class="cmpTrack"><div class="cmpFill" style="width:'+score.toFixed(0)+'%;background:'+SQUAD_COLORS[ri%6]+'"></div></div></div>';
-  }).join("");
-  return '<article class="card"><h3>Squad comparison — shape, not league table '+seedBadge()+'</h3><div class="radarWrap">'+
-    '<div><svg viewBox="0 0 400 340" role="img" aria-label="Radar chart comparing squads" style="width:100%;height:auto">'+rings+spokes+polys+'</svg><div class="legend">'+legend+'</div></div>'+
-    '<div><div class="cmpBars">'+bars+'</div><p class="def" style="margin-top:12px">Each axis is min–max normalised across the squads shown (lead time and CFR inverted, so outward is better). The bar is the mean of the five normalised axes — a shape summary for conversation, not a ranking to manage by. Exact figures are in the table below.</p></div></div></article>';
+function simulatorHTML(){
+ var base=simBase(),moved=LEVERS.some(function(l){return state.sim[l.key]!==0});
+ var sliders=LEVERS.map(function(l){var v=state.sim[l.key];
+  return '<div class="sliderow"><div class="lab"><label for="sim-'+l.key+'">'+l.label+'</label><output id="out-'+l.key+'">'+(v>0?"+":"")+v+l.unit+'</output></div><p>'+l.help+'</p>'+
+  '<input type="range" id="sim-'+l.key+'" data-lever="'+l.key+'" min="'+l.min+'" max="'+l.max+'" step="'+l.step+'" value="'+v+'" aria-label="'+l.label+'"></div>'}).join("");
+ return '<section class="view on"><div class="pagehead"><h1>Simulator</h1><p>Starts at this period’s baseline — every lever at zero, projection equal to today. Move one lever at a time and read the assumptions before quoting a number.</p></div>'+
+ '<p class="prov">'+provLine()+'</p>'+
+ '<div class="simgrid"><div><h2 style="font-size:17px;margin-top:26px">Levers</h2>'+sliders+
+ '<button class="btn" id="simReset" style="margin-top:18px" '+(moved?"":"disabled")+'>Reset to baseline</button></div>'+
+ '<div><h2 style="font-size:17px;margin-top:26px">Projected vs baseline <span class="status '+(moved?"st-high":"st-met")+'" id="simStatus" style="margin-left:6px"><i></i>'+(moved?"Model estimate":"At baseline")+'</span></h2>'+
+ '<div id="simOut"></div>'+
+ '<h2 style="font-size:17px;margin-top:30px">Model assumptions — read before quoting</h2><ul class="assump">'+
+ '<li>Lead time follows Little’s Law: <code>lead ∝ WIP ÷ throughput</code>, scaled to the baseline.</li>'+
+ '<li>Cutting WIP more than 25% starves throughput by 0.4% per extra point — the model penalises over-tightening.</li>'+
+ '<li>Batch size −1% → deploys +0.8%, change failure rate −0.5% relative.</li>'+
+ '<li>Automation +1 pt → change failure rate −0.6% relative, recovery −0.8% relative. No throughput effect is claimed.</li>'+
+ '<li>Review capacity +1% → wait time −0.5%, throughput +0.15%.</li>'+
+ '<li>These coefficients are planning heuristics, not measured effects from your teams. Treat output as a conversation starter, not a forecast.</li>'+
+ '</ul></div></div></section>';
 }
-/* ---------- drill-down drawer ---------- */
-function openDrawer(key){
-  var m=METRICS[key]; if(!m) return;
-  var c=metrics(state.squad,state.range).cur, cur=m.get(c);
-  var start=WEEKS-state.range, rowsHtml="";
-  for(var w=WEEKS-1;w>=start;w--){
-    var a=aggregate(rowsFor(state.squad,1,WEEKS-1-w),1), v=m.get(a);
-    rowsHtml+='<tr><td>Week ending '+esc(WEEK_LABELS[w])+'</td><td>'+(v===null?"—":fmt(v,m.digits)+m.unit)+'</td><td>'+fmt(a.deploys)+'</td><td>'+fmt(a.throughput)+'</td></tr>';
-  }
-  var bandArr=m.dora? band(m.dora, key==="freq"? cur/(state.squad==="all"?SQUADS.length:1) : key==="cfr"? c.cfr : cur) : null;
-  $("#drawer").innerHTML=
-    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2 id="drawerTitle">'+m.label+'</h2><p class="sub">'+esc(squadName(state.squad))+' · last '+state.range+' weeks</p></div><button class="iconBtn" id="drawerClose" type="button" aria-label="Close drill-down">✕</button></div>'+
-    '<div style="margin-top:12px">'+seedBadge()+'</div>'+
-    '<div class="big">'+(cur===null?"—":fmt(cur,m.digits)+'<small style="font-size:16px;color:var(--muted)">'+m.unit+'</small>')+'</div>'+
-    '<p class="assump">'+m.def+'</p><p class="assump"><b>Formula:</b> <code>'+m.formula+'</code></p>'+
-    (bandArr? tierHTML(key,bandArr):"")+
-    '<h3 style="margin:20px 0 6px;font-size:14px">Weekly table</h3><table><thead><tr><th>Week</th><th>'+m.label+'</th><th>Deploys</th><th>Completed</th></tr></thead><tbody>'+rowsHtml+'</tbody></table>'+
-    '<p class="note">Weekly rows are aggregated with the same derivation as the headline, so the range figure reconciles with this table. Source: '+sourceShort()+'.</p>';
-  var wrap=$("#drawerWrap"); wrap.classList.add("open"); wrap.setAttribute("aria-hidden","false");
-  $("#drawerClose").addEventListener("click",closeDrawer);
-  $("#drawerClose").focus();
+function renderSimOut(){
+ var el=$("#simOut");if(!el)return;
+ var base=simBase(),p=simulate(base,state.sim);
+ function row(k,b,v,f,lower){
+  var diff=v-b,cls=Math.abs(diff)<1e-9?"flat":((lower?diff<0:diff>0)?"up-good":"down-bad");
+  return '<div class="projrow"><span class="k">'+k+'</span><span>'+f(b)+' → <b>'+f(v)+'</b> <span class="'+cls+'" style="font-weight:600">'+(Math.abs(diff)<1e-9?"no change":(diff>0?"+":"−")+f(Math.abs(diff)))+'</span></span></div>'}
+ el.innerHTML=
+  row("Lead time",base.leadH,p.leadH,function(v){return v.toFixed(0)+"h"},true)+
+  row("Deploy frequency",base.freq,p.freq,function(v){return v.toFixed(1)+"/day"},false)+
+  row("Change failure rate",base.cfr,p.cfr,function(v){return v.toFixed(1)+"%"},true)+
+  row("Failed deploy recovery",base.rec,p.rec,function(v){return v.toFixed(0)+" min"},true)+
+  row("Throughput",base.throughputWk,p.throughputWk,function(v){return v.toFixed(1)+"/wk"},false)+
+  row("WIP",base.wip,p.wip,function(v){return v.toFixed(0)},true)+
+  row("Flow efficiency",base.eff*100,p.eff*100,function(v){return v.toFixed(0)+"%"},false);
 }
-function closeDrawer(){var w=$("#drawerWrap");w.classList.remove("open");w.setAttribute("aria-hidden","true")}
-function wireCards(){
-  document.querySelectorAll("[data-metric]").forEach(function(card){
-    card.addEventListener("click",function(){openDrawer(card.dataset.metric)});
-    card.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openDrawer(card.dataset.metric)}});
-  });
-}
-/* ---------- CSV import: your rows, same derivations, session-only ---------- */
-var csvState={error:null,ok:null};
-function csvCardHTML(){
-  return '<article class="card"><div class="intHead"><div><h3>Your data (CSV)</h3><p>Import weekly squad rows and every view, alert, target and export re-derives from them.</p></div>'+
-    (SOURCE.kind==="user"?'<span class="badge user"><span class="dot"></span>Your CSV active</span>':'<span class="badge off"><span class="dot"></span>Seed active</span>')+'</div>'+
-    '<div class="csvBox" id="csvBox"><b>Drop a .csv here</b> or<br><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">'+
-    '<button class="btn" id="csvPick" type="button">Choose CSV file</button>'+
-    '<button class="btn ghost" id="csvSample" type="button">Load sample CSV</button>'+
-    '<button class="btn ghost" id="csvTemplate" type="button">Download template</button>'+
-    (SOURCE.kind==="user"?'<button class="btn ghost" id="csvRestore" type="button">Back to demo seed</button>':"")+'</div>'+
-    '<p style="margin:12px 0 0">Columns: <code>week,squad,deploys,failed,lead_h,incidents,mttr_h,throughput,wip,aging,active_h,wait_h</code> plus optional mix <code>feature,defect,debt,risk,support</code> (must sum to throughput when present). One row per squad per week; week is a label like <code>28 Dec</code>.</p>'+
-    '<p style="margin:6px 0 0">Parsed in your browser, kept in this tab only — never uploaded or stored. Reloading returns to the demo seed.</p></div>'+
-    (csvState.error?'<div class="err">'+esc(csvState.error)+'</div>':"")+
-    (csvState.ok?'<p class="note" style="color:var(--accent-ink);font-weight:700">'+esc(csvState.ok)+'</p>':"")+'</article>';
-}
+/* ---------- CSV: weekly squad rows, parsed + stored in this browser only ---------- */
+var SAMPLE_DATA=null;
 function sampleCSV(){
-  var lines=["week,squad,deploys,failed,lead_h,incidents,mttr_h,throughput,wip,aging,active_h,wait_h,feature,defect,debt,risk,support"];
-  SEED_DATA.forEach(function(r){
-    var sq=SEED_SQUADS.find(function(x){return x.id===r.squad});
-    lines.push([SEED_LABELS[r.week],sq.name,r.deploys,r.failed,r.leadH,r.incidents,r.mttrH===null?0:r.mttrH,r.throughput,r.wip,r.aging,r.activeH,r.waitH,r.mix.feature,r.mix.defect,r.mix.debt,r.mix.risk,r.mix.support].join(","));
-  });
-  return lines.join("\n");
+ var head="week,squad,deploys,failed,lead_h,incidents,mttr_h,throughput,wip,aging,active_h,wait_h,feature,defect,debt,risk,support,coding_h,pickup_h,review_h,deploy_h,pr_lines,rollback_pct";
+ var rows=[
+  ["21 Oct","Atlas — Platform",19,2,38,2,0.9,46,38,9,24,14,22,8,9,4,3,16,14,5.5,2.5,340,84],
+  ["28 Oct","Atlas — Platform",20,1,37,1,0.8,48,37,8,23.5,13.5,24,8,9,4,3,15.5,13.5,5.5,2.5,330,86],
+  ["4 Nov","Atlas — Platform",21,2,36,2,0.8,50,36,8,23,13,26,8,9,4,3,15,13,5.4,2.6,320,87],
+  ["11 Nov","Atlas — Platform",22,2,35,2,0.7,52,35,7,22.8,12.2,27,9,9,4,3,15,12.2,5.3,2.5,310,88],
+  ["18 Nov","Atlas — Platform",21,1,34,1,0.7,50,34,6,22.4,11.6,26,8,11,3,2,14.8,11.6,5.2,2.4,300,90],
+  ["25 Nov","Atlas — Platform",23,2,33,2,0.65,53,34,6,22.2,10.8,28,9,11,3,2,14.6,10.8,5.2,2.4,292,91],
+  ["2 Dec","Atlas — Platform",25,3,32,3,0.63,55,34,5,22.2,9.8,29,9,12,3,2,14.5,9.8,5.3,2.4,288,92],
+  ["9 Dec","Atlas — Platform",27,2,31,2,0.57,56,33,5,22.1,8.9,28,10,12,4,2,14.4,8.9,5.3,2.4,274,93]];
+ return head+"\n"+rows.map(function(r){return r.join(",")}).join("\n");
 }
-function parseCSV(text,fileName){
-  var lines=text.replace(/\r/g,"").split("\n").filter(function(l){return l.trim()});
-  if(lines.length<2) return {error:"That file has no data rows — header plus at least one squad-week is needed. Nothing was changed."};
-  var head=lines[0].split(",").map(function(h){return h.trim().toLowerCase()});
-  var need=["week","squad","deploys","failed","lead_h","incidents","mttr_h","throughput","wip","aging","active_h","wait_h"];
-  var missing=need.filter(function(c){return head.indexOf(c)<0});
-  if(missing.length) return {error:"Missing column(s): "+missing.join(", ")+". Download the template for the exact header. Nothing was changed."};
-  var idx=function(c){return head.indexOf(c)};
-  var hasMix=["feature","defect","debt","risk","support"].every(function(c){return head.indexOf(c)>=0});
-  var weeks=[],squads=[],rows=[],errors=[];
-  for(var i=1;i<lines.length;i++){
-    var cells=[],cur="",inQ=false,ln=lines[i];
-    for(var ci=0;ci<ln.length;ci++){var ch=ln[ci];
-      if(ch==='"'){if(inQ&&ln[ci+1]==='"'){cur+='"';ci++}else inQ=!inQ}
-      else if(ch===","&&!inQ){cells.push(cur.trim());cur=""} else cur+=ch}
-    cells.push(cur.trim());
-    var num=function(c){return parseFloat(cells[idx(c)])};
-    var week=cells[idx("week")],squad=cells[idx("squad")];
-    if(!week||!squad){errors.push("Row "+(i+1)+": week and squad are required.");continue}
-    var vals={deploys:num("deploys"),failed:num("failed"),leadH:num("lead_h"),incidents:num("incidents"),mttrH:num("mttr_h"),
-      throughput:num("throughput"),wip:num("wip"),aging:num("aging"),activeH:num("active_h"),waitH:num("wait_h")};
-    var bad=Object.keys(vals).filter(function(k){return !isFinite(vals[k])||vals[k]<0});
-    if(bad.length){errors.push("Row "+(i+1)+": "+bad.join(", ")+" must be numbers ≥ 0.");continue}
-    if(vals.failed>vals.deploys){errors.push("Row "+(i+1)+": failed ("+vals.failed+") exceeds deploys ("+vals.deploys+").");continue}
-    var mix;
-    if(hasMix){
-      mix={feature:num("feature"),defect:num("defect"),debt:num("debt"),risk:num("risk"),support:num("support")};
-      var mixSum=Object.keys(mix).reduce(function(a,k){return a+mix[k]},0);
-      if(!isFinite(mixSum)||Math.round(mixSum)!==Math.round(vals.throughput)){errors.push("Row "+(i+1)+": mix columns sum to "+mixSum+" but throughput is "+vals.throughput+" — they must reconcile.");continue}
-    } else mix={feature:vals.throughput,defect:0,debt:0,risk:0,support:0};
-    if(weeks.indexOf(week)<0) weeks.push(week);
-    if(!squads.some(function(x){return x.name===squad}))
-      squads.push({id:"u"+squads.length,name:squad,domain:"Imported squad",members:"—"});
-    var sqId=squads.find(function(x){return x.name===squad}).id;
-    rows.push({squad:sqId,week:weeks.indexOf(week),deploys:vals.deploys,failed:vals.failed,leadH:vals.leadH,
-      incidents:vals.incidents,mttrH:vals.incidents?vals.mttrH:null,throughput:vals.throughput,wip:vals.wip,
-      aging:vals.aging,activeH:vals.activeH,waitH:vals.waitH,mix:mix});
-  }
-  if(errors.length) return {error:"Import rejected — "+errors.slice(0,4).join(" ")+(errors.length>4?" (+"+(errors.length-4)+" more)":"")+" Nothing was changed."};
-  if(!rows.length) return {error:"No valid rows found. Nothing was changed."};
-  return {rows:rows,weeks:weeks,squads:squads,hasMix:hasMix};
+function parseCSV(text){
+ var lines=text.replace(/\r/g,"").split("\n").filter(function(l){return l.trim()});
+ if(lines.length<2)return{error:"That file has no data rows — a header plus at least one squad-week is needed. Nothing was changed."};
+ var head=lines[0].split(",").map(function(h){return h.trim().toLowerCase()});
+ var need=["week","squad","deploys","failed","lead_h","incidents","mttr_h","throughput","wip","aging","active_h","wait_h"];
+ var missing=need.filter(function(c){return head.indexOf(c)<0});
+ if(missing.length)return{error:"Missing column(s): "+missing.join(", ")+". Download the template for the exact header. Nothing was changed."};
+ var idx=function(c){return head.indexOf(c)},has=function(c){return head.indexOf(c)>=0};
+ var hasMix=["feature","defect","debt","risk","support"].every(has);
+ var hasStages=["coding_h","pickup_h","review_h","deploy_h"].every(has);
+ var weeks=[],rows=[],errors=[];
+ for(var i=1;i<lines.length;i++){
+  var cells=[],cur="",inQ=false,ln=lines[i];
+  for(var ci=0;ci<ln.length;ci++){var ch=ln[ci];
+   if(ch==='"'){if(inQ&&ln[ci+1]==='"'){cur+='"';ci++}else inQ=!inQ}
+   else if(ch===","&&!inQ){cells.push(cur.trim());cur=""}else cur+=ch}
+  cells.push(cur.trim());
+  var num=function(c){return parseFloat(cells[idx(c)])};
+  var week=cells[idx("week")],squad=cells[idx("squad")];
+  if(!week||!squad){errors.push("Row "+(i+1)+": week and squad are required.");continue}
+  var v={week:week,squad:squad,deploys:num("deploys"),failed:num("failed"),leadH:num("lead_h"),
+   incidents:num("incidents"),mttrH:num("mttr_h"),throughput:num("throughput"),wip:num("wip"),
+   aging:num("aging"),activeH:num("active_h"),waitH:num("wait_h")};
+  var bad=Object.keys(v).filter(function(k){return k!=="week"&&k!=="squad"&&(!isFinite(v[k])||v[k]<0)});
+  if(bad.length){errors.push("Row "+(i+1)+": "+bad.join(", ")+" must be numbers ≥ 0.");continue}
+  if(v.failed>v.deploys){errors.push("Row "+(i+1)+": failed exceeds deploys.");continue}
+  if(hasMix){v.mix={feature:num("feature"),defect:num("defect"),debt:num("debt"),risk:num("risk"),support:num("support")};
+   var ms=Object.keys(v.mix).reduce(function(a,k){return a+v.mix[k]},0);
+   if(!isFinite(ms)||Math.round(ms)!==Math.round(v.throughput)){errors.push("Row "+(i+1)+": mix columns sum to "+ms+" but throughput is "+v.throughput+" — they must reconcile.");continue}}
+  else v.mix={feature:v.throughput,defect:0,debt:0,risk:0,support:0};
+  if(hasStages)v.stages=[num("coding_h"),num("pickup_h"),num("review_h"),num("deploy_h")];
+  if(has("pr_lines"))v.prLines=num("pr_lines");
+  if(has("rollback_pct"))v.rollback=num("rollback_pct");
+  if(weeks.indexOf(week)<0)weeks.push(week);
+  rows.push(v);
+ }
+ if(errors.length)return{error:errors.slice(0,4).join(" ")+(errors.length>4?" (+"+(errors.length-4)+" more)":"")+" Nothing was changed."};
+ if(!rows.length)return{error:"No valid rows found. Nothing was changed."};
+ return{rows:rows,weeks:weeks,hasMix:hasMix,hasStages:hasStages};
 }
-function applyCSV(text,fileName){
-  var res=parseCSV(text,fileName);
-  if(res.error){csvState={error:res.error,ok:null}; if(state.view!=="integrations"){state.view="integrations"} render(false); toast("CSV rejected — see Integrations"); return}
-  DATA=res.rows; SQUADS=res.squads; WEEK_LABELS=res.weeks; WEEKS=res.weeks.length;
-  SOURCE={kind:"user",label:"Your CSV",file:fileName,asOf:new Date().toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})};
-  state.squad="all"; if(state.range>WEEKS) state.range=WEEKS>=8?8:WEEKS>=4?4:WEEKS;
-  refreshSquadOptions();
-  csvState={error:null,ok:"Imported "+res.rows.length+" squad-weeks · "+res.squads.length+" squad(s) · "+res.weeks.length+" week(s) from "+fileName+(res.hasMix?"":" — no mix columns, so completed items count as Features")+". Every view now derives from your rows."};
-  state.view="overview"; store.set("view","overview"); render(true);
-  toast("Your CSV is live — labelled Your CSV everywhere");
+function aggCSV(rows,weeks,nWeeks,offset){
+ var use=weeks.slice(Math.max(0,weeks.length-offset-nWeeks),weeks.length-offset||undefined);
+ if(offset&&weeks.length-offset<=0)return null;
+ var rs=rows.filter(function(r){return use.indexOf(r.week)>=0});
+ if(!rs.length)return null;
+ var sum=function(f){return rs.reduce(function(a,r){return a+f(r)},0)};
+ var deploys=sum(function(r){return r.deploys}),failed=sum(function(r){return r.failed});
+ var lead=deploys?sum(function(r){return r.leadH*r.deploys})/deploys:0;
+ var inc=sum(function(r){return r.incidents});
+ var rec=inc?sum(function(r){return r.mttrH*r.incidents})/inc*60:0;
+ var thr=sum(function(r){return r.throughput});
+ var stages,estimated=false;
+ if(rs[0].stages){stages=[0,1,2,3].map(function(i){return thr?sum(function(r){return r.stages[i]*r.throughput})/thr:0})}
+ else{estimated=true;var act=thr?sum(function(r){return r.activeH*r.throughput})/thr:0;
+  var wait=thr?sum(function(r){return r.waitH*r.throughput})/thr:0;
+  stages=[act*0.64,wait,act*0.25,act*0.11]}
+ var prRows=rs.filter(function(r){return isFinite(r.prLines)});
+ var rbRows=rs.filter(function(r){return isFinite(r.rollback)});
+ return{weeks:use,deploys:deploys,failed:failed,clean:deploys-failed,lead:lead,rec:rec,thr:thr,
+  freq:deploys/(use.length*7),cfr:deploys?failed/deploys*100:0,stages:stages,estimated:estimated,
+  inv:[sum(function(r){return r.mix.feature}),sum(function(r){return r.mix.debt}),
+       sum(function(r){return r.mix.defect}),sum(function(r){return r.mix.risk+r.mix.support})],
+  wip:rs.length?sum(function(r){return r.wip})/rs.length:0,
+  pr:prRows.length?prRows.reduce(function(a,r){return a+r.prLines*r.throughput},0)/Math.max(1,prRows.reduce(function(a,r){return a+r.throughput},0)):null,
+  rollback:rbRows.length?rbRows.reduce(function(a,r){return a+r.rollback*r.deploys},0)/Math.max(1,rbRows.reduce(function(a,r){return a+r.deploys},0)):null,
+  bars:use.map(function(w){return[w,rows.filter(function(r){return r.week===w}).reduce(function(a,r){return a+r.deploys},0)]})};
 }
-function restoreSeed(){
-  DATA=SEED_DATA; SQUADS=SEED_SQUADS; WEEK_LABELS=SEED_LABELS.slice(); WEEKS=SEED_WEEKS;
-  SOURCE={kind:"seed",label:"Demo seed",asOf:SEED_AS_OF,file:null};
-  state.squad="all"; csvState={error:null,ok:null}; refreshSquadOptions(); render(true);
-  toast("Back to the demo seed");
+function pctTrend(cur,prev){if(prev===null||prev===undefined||!prev)return"—";var p=(cur-prev)/prev*100;return(p>=0?"+":"−")+Math.abs(p).toFixed(0)+"%"}
+function csvPeriod(rows,weeks,nWeeks,label){
+ var cur=aggCSV(rows,weeks,nWeeks,0),prev=aggCSV(rows,weeks,nWeeks,nWeeks);
+ var range=cur.weeks.length===1?("week of "+cur.weeks[0]):(cur.weeks[0]+" – "+cur.weeks[cur.weeks.length-1]+" ("+cur.weeks.length+" weeks imported)");
+ return{range:range,prev:prev?("prior "+label):"no prior period imported",
+  deploys:cur.deploys,clean:cur.clean,failed:cur.failed,
+  freq:cur.freq.toFixed(1),freqTrend:pctTrend(cur.freq,prev&&prev.freq),
+  freqCause:cur.deploys+" deploys over "+cur.weeks.length+" week(s)"+(prev?", vs "+prev.deploys+" before.":"."),
+  lead:cur.lead.toFixed(0),leadTrend:pctTrend(cur.lead,prev&&prev.lead),
+  leadCause:"Deploy-weighted lead time from your rows. Pickup wait is "+cur.stages[1].toFixed(1)+"h of it.",
+  cfr:cur.cfr.toFixed(1),cfrTrend:prev?((cur.cfr-prev.cfr>=0?"+":"−")+Math.abs(cur.cfr-prev.cfr).toFixed(1)+" pts"):"—",
+  cfrCause:cur.failed+" of "+cur.deploys+" deploys failed in your rows.",
+  rec:cur.rec.toFixed(0),recTrend:pctTrend(cur.rec,prev&&prev.rec),
+  recCause:cur.rec?"Incident-weighted recovery from your mttr_h column.":"No incidents in your rows this period.",
+  stages:cur.stages.map(function(v){return Math.round(v*10)/10}),
+  stageDelta:cur.stages.map(function(v,i){return prev?((v-prev.stages[i]>=0?"+":"−")+Math.abs(v-prev.stages[i]).toFixed(1)+"h vs prior"):"no prior period"}),
+  bars:cur.bars,barTitle:"Deploys per week",prs:Math.round(cur.thr),wip:Math.round(cur.wip),
+  inv:cur.inv.map(Math.round),
+  agree:{pickup:Math.round(cur.stages[1]*10)/10,pickupWithin:"—",
+   pr:cur.pr===null?null:Math.round(cur.pr),prWithin:"—",
+   deploy:Math.round(cur.stages[3]*10)/10,deployWithin:"—",
+   rollback:cur.rollback===null?null:Math.round(cur.rollback)}};
 }
-function refreshSquadOptions(){
-  $("#squadSel").innerHTML='<option value="all">All squads ('+SQUADS.length+')</option>'+SQUADS.map(function(s){
-    return '<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join("");
-  $("#squadSel").value=state.squad; $("#rangeSel").value=String(state.range);
-  var note=$("#srcNote"); if(note) note.innerHTML=SOURCE.kind==="user"
-    ? 'Showing your imported CSV for this session only. Live feeds stay in Integrations. Press <span class="kbd">?</span> for shortcuts.'
-    : 'Metrics come from the labelled demo seed until you import your own CSV. Live feeds sit in Integrations and never overwrite them. Press <span class="kbd">?</span> for shortcuts.';
+function applyCSV(text,fileName,quiet){
+ var res=parseCSV(text);
+ if(res.error){csvState={error:res.error,ok:null};if(!quiet){state.view="settings";render();toast("CSV rejected — see Settings")}return false}
+ if(!SAMPLE_DATA)SAMPLE_DATA=JSON.parse(JSON.stringify(DATA));
+ DATA={"7":csvPeriod(res.rows,res.weeks,1,"week"),"28":csvPeriod(res.rows,res.weeks,4,"4 weeks")};
+ SOURCE={kind:"csv",file:fileName,asOf:new Date().toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}),
+  stageEstimated:!res.hasStages};
+ csvState={error:null,ok:"Imported "+res.rows.length+" squad-week row(s) · "+res.weeks.length+" week(s) from "+fileName+
+  (res.hasMix?"":" — no mix columns, so completed items count as Features")+
+  (res.hasStages?".":". No stage columns, so the stage split is estimated from active/wait hours.")+
+  " Stored only in this browser; every view now derives from your rows."};
+ store.set("csvText",text);store.set("csvFile",fileName);
+ if(!quiet){state.view="brief";render();toast("Your CSV is live — provenance stated on the Brief")}
+ return true;
 }
-function wireCSV(){
-  var pick=$("#csvPick"); if(!pick) return;
-  pick.addEventListener("click",function(){$("#csvFile").click()});
-  $("#csvSample").addEventListener("click",function(){applyCSV(sampleCSV(),"flow-pulse-sample.csv")});
-  $("#csvTemplate").addEventListener("click",function(){
-    var blob=new Blob([sampleCSV()],{type:"text/csv"});var a=document.createElement("a");
-    a.href=URL.createObjectURL(blob);a.download="flow-pulse-template.csv";a.click();
-    setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Template downloaded — replace rows with your squads");
-  });
-  var rs=$("#csvRestore"); if(rs) rs.addEventListener("click",restoreSeed);
-  var box=$("#csvBox");
-  ["dragover","dragleave","drop"].forEach(function(ev){box.addEventListener(ev,function(e){
-    e.preventDefault(); box.classList.toggle("drag",ev==="dragover");
-    if(ev==="drop"&&e.dataTransfer.files[0]) readCSVFile(e.dataTransfer.files[0]);
-  })});
+function restoreSample(){
+ if(SAMPLE_DATA)DATA=JSON.parse(JSON.stringify(SAMPLE_DATA));
+ SOURCE={kind:"sample",file:null,asOf:null,stageEstimated:false};
+ csvState={error:null,ok:null};store.set("csvText",null);store.set("csvFile",null);
+ render();toast("Back to the labelled sample data");
 }
-function readCSVFile(file){
-  if(!file) return;
-  var reader=new FileReader();
-  reader.onload=function(){applyCSV(String(reader.result),file.name)};
-  reader.onerror=function(){csvState={error:"Could not read that file. Nothing was changed.",ok:null};render(false)};
-  reader.readAsText(file);
+function csvSectionHTML(){
+ return '<div class="section"><h2>Your data (CSV)</h2><p class="hint">Weekly squad rows in, every view re-derived. Parsed and stored only in this browser — never uploaded. Clear it any time below.</p>'+
+ '<div class="csvbox" id="csvBox"><b>Drop a .csv here</b> or<br><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">'+
+ '<button class="btn primary" id="csvPick">Choose CSV file</button>'+
+ '<button class="btn" id="csvSample">Load sample CSV</button>'+
+ '<button class="btn" id="csvTemplate">Download template</button>'+
+ (SOURCE.kind==="csv"?'<button class="btn" id="csvRestore">Back to sample data</button>':"")+'</div>'+
+ '<input type="file" id="csvFile" accept=".csv,text/csv" hidden>'+
+ '<p class="small muted" style="margin-top:14px">Required: <code>week,squad,deploys,failed,lead_h,incidents,mttr_h,throughput,wip,aging,active_h,wait_h</code><br>'+
+ 'Optional: mix <code>feature,defect,debt,risk,support</code> (must sum to throughput), stages <code>coding_h,pickup_h,review_h,deploy_h</code>, <code>pr_lines</code>, <code>rollback_pct</code>. One row per squad per week.</p>'+
+ (csvState.error?'<div class="errbox">'+esc(csvState.error)+'</div>':"")+
+ (csvState.ok?'<div class="okbox">'+esc(csvState.ok)+'</div>':"")+
+ '</div></div>';
 }
-/* ---------- command palette + keyboard ---------- */
-function commands(){
-  var cmds=VIEWS.map(function(v,i){return {label:"Go to "+v.label,hint:String(i+1),run:function(){state.view=v.id;store.set("view",v.id);render(true)}}});
-  cmds.push({label:"All squads",hint:"filter",run:function(){state.squad="all";store.set("squad","all");refreshSquadOptions();render(true)}});
-  SQUADS.forEach(function(sq){cmds.push({label:"Squad: "+sq.name,hint:"filter",run:function(){state.squad=sq.id;store.set("squad",sq.id);refreshSquadOptions();render(true)}})});
-  [4,8,12].forEach(function(r){cmds.push({label:"Range: last "+r+" weeks",hint:"filter",run:function(){state.range=r;store.set("range",r);refreshSquadOptions();render(true)}})});
-  Object.keys(METRICS).forEach(function(k){cmds.push({label:"Drill into "+METRICS[k].label,hint:"metric",run:function(){openDrawer(k)}})});
-  cmds.push({label:"Toggle dark / light mode",hint:"T",run:toggleTheme});
-  cmds.push({label:"Export metrics brief",hint:"E",run:function(){$("#exportBtn").click()}});
-  cmds.push({label:"Print brief",hint:"P",run:printBrief});
-  cmds.push({label:"Import your CSV",hint:"I",run:function(){state.view="integrations";render(false);setTimeout(function(){var b=$("#csvBox");if(b)b.scrollIntoView({behavior:"smooth",block:"center"})},60)}});
-  cmds.push({label:"Load sample CSV",hint:"demo",run:function(){applyCSV(sampleCSV(),"flow-pulse-sample.csv")}});
-  if(SOURCE.kind==="user") cmds.push({label:"Back to demo seed",hint:"source",run:restoreSeed});
-  cmds.push({label:"Keyboard shortcuts",hint:"?",run:function(){openDlg("#shortcutDlg")}});
-  return cmds;
+function exportBrief(){
+ var x=d(),al=computeAlerts();
+ var md="# Flow Pulse — Pulse Brief ("+x.range+")\n\n"+
+  "Review pickup wait: median "+x.agree.pickup.toFixed(1)+"h for a first review.\n\n"+
+  "- Deploy frequency: "+x.freq+"/day ("+x.freqTrend+" vs "+x.prev+")\n"+
+  "- Lead time: "+x.lead+"h ("+x.leadTrend+")\n"+
+  "- Change failure rate: "+x.cfr+"% ("+x.failed+" of "+x.deploys+" deploys)\n"+
+  "- Failed deploy recovery: "+x.rec+" min\n"+
+  "- Stage split (h): coding "+x.stages[0]+", pickup "+x.stages[1]+", review "+x.stages[2]+", deploy "+x.stages[3]+"\n"+
+  (al.length?"\nNeeds attention:\n"+al.map(function(a){return "- ["+a.sev+"] "+a.title+" — "+a.detail}).join("\n")+"\n":"")+
+  "\nProvenance: "+(SOURCE.kind==="csv"?("your CSV ("+SOURCE.file+"), stored only in your browser."):"labelled sample data for Atlas — Platform.")+
+  "\nTeam-level only; Flow Pulse does not rank individuals.\n";
+ function done(){toast("Pulse Brief copied as markdown")}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(md).then(done,function(){fallback()});
+ else fallback();
+ function fallback(){var t=document.createElement("textarea");t.value=md;document.body.appendChild(t);t.select();
+  try{document.execCommand("copy");done()}catch(e){toast("Copy failed — clipboard unavailable")}t.remove()}
 }
-var paletteSel=0,paletteItems=[];
-function openDlg(sel){var d=$(sel);if(typeof d.showModal==="function"){if(!d.open)d.showModal()}else d.setAttribute("open","")}
-function renderPalette(){
-  var q=$("#paletteInput").value.trim().toLowerCase();
-  paletteItems=commands().filter(function(c){return !q||c.label.toLowerCase().indexOf(q)>=0});
-  paletteSel=Math.min(paletteSel,Math.max(0,paletteItems.length-1));
-  $("#paletteList").innerHTML=paletteItems.length? paletteItems.map(function(c,i){
-    return '<button type="button" role="option" data-cmd="'+i+'" class="'+(i===paletteSel?"sel":"")+'" aria-selected="'+(i===paletteSel)+'">'+esc(c.label)+'<small>'+esc(c.hint)+'</small></button>'}).join("")
-    : '<div class="emptyState"><b>No matching command</b>Try a view, squad or metric name.</div>';
-  document.querySelectorAll("[data-cmd]").forEach(function(b){
-    b.addEventListener("click",function(){runPalette(+b.dataset.cmd)});
-  });
+function bindExtra(){
+ var ex=$("#exportBtn");if(ex)ex.addEventListener("click",exportBrief);
+ var dp=$("#demoPickup");
+ if(dp)dp.addEventListener("input",function(){
+  state.demoPickup=+dp.value;var x=d(),total=x.stages.reduce(function(a,b){return a+b},0);
+  var demo=state.demoPickup,newLead=total-x.stages[1]+demo;
+  var hs=[x.stages[0],demo,x.stages[2],x.stages[3]],sp=pcts(hs);
+  $$(".demo .stagebar button").forEach(function(b,i){b.style.width=(hs[i]/newLead*100)+"%"});
+  $$(".demo .stagecell").forEach(function(c,i){c.querySelector(".shours").textContent=hs[i].toFixed(1)+"h";
+   c.querySelector(".smeta").textContent=sp[i]+"% of lead time"});
+  $("#demoPickupVal").textContent=demo.toFixed(1)+"h";
+  var dl=$$(".demoline b");if(dl[0])dl[0].textContent=total.toFixed(0)+"h → "+newLead.toFixed(0)+"h";
+  if(dl[1])dl[1].textContent=(newLead<total?"−":"+")+Math.abs(Math.round((newLead-total)/total*100))+"%";
+ });
+ $$("[data-lever]").forEach(function(input){input.addEventListener("input",function(){
+  state.sim[input.getAttribute("data-lever")]=+input.value;
+  var out=$("#out-"+input.getAttribute("data-lever"));
+  if(out)out.textContent=(+input.value>0?"+":"")+input.value+(input.getAttribute("data-lever")==="auto"?" pts":"%");
+  renderSimOut();
+  var moved=LEVERS.some(function(l){return state.sim[l.key]!==0});
+  var r=$("#simReset");if(r)r.disabled=!moved;
+  var st=$("#simStatus");if(st){st.className="status "+(moved?"st-high":"st-met");st.innerHTML="<i></i>"+(moved?"Model estimate":"At baseline")}})});
+ var sr=$("#simReset");if(sr)sr.addEventListener("click",function(){state.sim={wip:0,batch:0,auto:0,review:0};render();toast("Back to baseline")});
+ renderSimOut();
+ var pick=$("#csvPick"),file=$("#csvFile"),box=$("#csvBox");
+ if(pick&&file){pick.addEventListener("click",function(){file.click()});
+  file.addEventListener("change",function(){if(file.files[0])readCSV(file.files[0])});}
+ if(box){["dragenter","dragover"].forEach(function(ev){box.addEventListener(ev,function(e){e.preventDefault();box.classList.add("over")})});
+  ["dragleave","drop"].forEach(function(ev){box.addEventListener(ev,function(e){e.preventDefault();box.classList.remove("over")})});
+  box.addEventListener("drop",function(e){var f=e.dataTransfer.files[0];if(f)readCSV(f)});}
+ var cs=$("#csvSample");if(cs)cs.addEventListener("click",function(){applyCSV(sampleCSV(),"flow-pulse-sample.csv")});
+ var ct=$("#csvTemplate");if(ct)ct.addEventListener("click",function(){
+  var blob=new Blob([sampleCSV()],{type:"text/csv"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="flow-pulse-template.csv";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Template downloaded — replace rows with your squads")});
+ var cr=$("#csvRestore");if(cr)cr.addEventListener("click",restoreSample);
 }
-function runPalette(i){var c=paletteItems[i];if(!c)return;$("#paletteDlg").close();c.run()}
-function openPalette(){$("#paletteInput").value="";paletteSel=0;renderPalette();openDlg("#paletteDlg");setTimeout(function(){$("#paletteInput").focus()},30)}
-function printBrief(){
-  $("#printText").textContent=briefText();
-  toast("Print-ready brief set — press Ctrl/⌘+P (only the brief prints)");
+function readCSV(f){
+ var r=new FileReader();
+ r.onload=function(){applyCSV(String(r.result),f.name)};
+ r.onerror=function(){csvState={error:"Could not read that file. Nothing was changed.",ok:null};render()};
+ r.readAsText(f);
 }
-function wireChrome(){
-  $("#cmdBtn").addEventListener("click",openPalette);
-  $("#cmdBtnM").addEventListener("click",openPalette);
-  $("#importBtn").addEventListener("click",function(){state.view="integrations";store.set("view","integrations");render(false);
-    setTimeout(function(){var b=$("#csvBox");if(b)b.scrollIntoView({behavior:"smooth",block:"center"})},80)});
-  $("#csvFile").addEventListener("change",function(e){readCSVFile(e.target.files[0]);e.target.value=""});
-  $("#drawerScrim").addEventListener("click",closeDrawer);
-  $("#shortcutClose").addEventListener("click",function(){$("#shortcutDlg").close()});
-  
-  $("#paletteInput").addEventListener("input",function(){paletteSel=0;renderPalette()});
-  $("#paletteInput").addEventListener("keydown",function(e){
-    if(e.key==="ArrowDown"){e.preventDefault();paletteSel=Math.min(paletteSel+1,paletteItems.length-1);renderPalette()}
-    else if(e.key==="ArrowUp"){e.preventDefault();paletteSel=Math.max(paletteSel-1,0);renderPalette()}
-    else if(e.key==="Enter"){e.preventDefault();runPalette(paletteSel)}
-  });
-  document.addEventListener("keydown",function(e){
-    var tag=(e.target.tagName||"").toLowerCase();
-    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openPalette();return}
-    if(e.key==="Escape"){closeDrawer();return}
-    if(tag==="input"||tag==="select"||tag==="textarea"||e.metaKey||e.ctrlKey||e.altKey) return;
-    if(e.key>="1"&&e.key<="5"){var v=VIEWS[+e.key-1];state.view=v.id;store.set("view",v.id);render(true)}
-    else if(e.key==="t"||e.key==="T") toggleTheme();
-    else if(e.key==="e"||e.key==="E") $("#exportBtn").click();
-    else if(e.key==="i"||e.key==="I") $("#importBtn").click();
-    else if(e.key==="p"||e.key==="P") printBrief();
-    else if(e.key==="?") openDlg("#shortcutDlg");
-  });
-  window.addEventListener("beforeprint",function(){$("#printText").textContent=briefText()});
-}
+/* ---------- init: restore theme, layout, workspace, CSV ---------- */
+(function init(){
+ var t=store.get("theme",null);
+ if(t==="dark"||t==="light")setTheme(t);
+ if(store.get("collapsed",false))document.body.classList.add("collapsed");
+ var ws=store.get("wsName",null);if(ws)$("#wsName").textContent=ws;
+ $$("[data-period]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-period")===state.period)});
+ var csv=store.get("csvText",null);
+ if(csv)applyCSV(csv,store.get("csvFile","your.csv"),true);
+ render();
+})();
 
-/* ---------- init ---------- */
-applyTheme();
-initFilters();
-wireExport();
-wireChrome();
-render(true);
 </script>
 </body>
 </html>

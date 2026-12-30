@@ -17,7 +17,7 @@ export const metadata = {
     description: "DORA metrics and stage-by-stage lead time that name the bottleneck first.",
     images: ["/og.svg"],
   },
-  icons: { icon: "/favicon.svg" },
+  icons: { icon: "/icon.svg" },
 };
 
 export default function Page() {

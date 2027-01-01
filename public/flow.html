@@ -425,6 +425,47 @@ body.collapsed #collapsebtn .ic{transform:rotate(180deg)}
  .drow{grid-template-columns:minmax(0,1fr) 24px;grid-template-areas:"svc chev" "meta chev" "st chev"}
  .drow .stcell{justify-self:start;margin-top:3px}
 }
+
+/* ---------- Apex dataset (preview) ---------- */
+.datasetbar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:12px 0 16px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.datasetbar .dslabel{font-size:12px;font-weight:600;color:var(--muted)}
+.datasetbar .dsnote{font-size:12.5px;color:var(--faint);flex:1 1 220px;min-width:0}
+.datasetbar .seg button{padding:4px 11px}
+body[data-dataset="apex"] #topbar .seg{display:none}
+.apexpanel{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:18px 20px;margin-top:22px}
+.apexpanel h2{font-size:16px;margin-bottom:4px}
+.apexpanel .hint{color:var(--muted);font-size:13.5px;max-width:46em}
+.tokenrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.tokenrow input{flex:1 1 220px;min-width:0}
+.tokenrow .btn{padding:9px 16px;min-height:40px}
+.btn[disabled]{opacity:.5;cursor:default}
+.warnbox{border:1px solid var(--amber);background:var(--amber-bg);color:var(--ink);border-radius:10px;padding:13px 16px;margin-top:16px;font-size:14px}
+.warnbox b{font-weight:600}
+.metrics.apexmetrics{grid-template-columns:repeat(3,1fr)}
+.metrics.apexmetrics .metric:nth-child(4){border-left:0;padding-left:0}
+.metrics.apexmetrics .metric:nth-child(n+4){border-top:1px solid var(--line)}
+.metric .nlab{font-size:12.5px;color:var(--faint);font-weight:500;margin-top:3px}
+.apexrows{margin-top:8px}
+.apexrow{display:grid;grid-template-columns:minmax(0,1.4fr) .8fr .6fr;gap:14px;align-items:baseline;padding:12px 4px;border-bottom:1px solid var(--line);font-size:14px}
+.apexrow .k{font-weight:600;overflow-wrap:anywhere}
+.apexrow .k span{display:block;font-weight:400;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.apexrow .v{font-weight:600;font-variant-numeric:tabular-nums}
+.apexrow .n{color:var(--faint);font-size:12.5px;text-align:right}
+.doragrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0 28px;margin-top:8px}
+.doragrid .dora{padding:14px 0;border-bottom:1px solid var(--line)}
+.doragrid .dora b{display:block;font-size:14px}
+.doragrid .dora span{color:var(--muted);font-size:13px}
+.defs{color:var(--muted);font-size:13px;line-height:1.7;padding-left:18px;margin:8px 0 0;max-width:52em}
+@media(max-width:1020px){.metrics.apexmetrics{grid-template-columns:1fr 1fr}
+ .metrics.apexmetrics .metric:nth-child(odd){border-left:0;padding-left:0}
+ .metrics.apexmetrics .metric:nth-child(even){border-left:1px solid var(--line);padding-left:20px}
+ .metrics.apexmetrics .metric:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:640px){.doragrid{grid-template-columns:1fr}}
+@media(max-width:520px){.metrics.apexmetrics{grid-template-columns:1fr}
+ .metrics.apexmetrics .metric{border-left:0!important;padding-left:0!important}
+ .apexrow{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+ .apexrow .n{grid-column:1;text-align:left}
+ .apexpanel{padding:16px}}
 </style>
 </head>
 <body>
@@ -675,12 +716,12 @@ function settingsHTML(){
  return '<section class="view on"><div class="pagehead"><h1>Settings</h1><p>Workspace preferences and data sources. Your CSV stays in this browser; integrations below are mock connections, labelled as such.</p></div>'+
  '<div class="section" style="margin-top:26px"><h2>Workspace</h2>'+
  '<div class="setrow"><div class="grow"><h3>Team name</h3><p>Shown in the sidebar and on the Pulse Brief.</p></div>'+
- '<input class="textin" id="wsInput" value="'+($("#wsName").textContent).replace(/"/g,"&quot;")+'" aria-label="Team name" style="min-width:220px"></div>'+
+ '<input class="textin" id="wsInput" value="'+(store.get("wsName","Atlas — Platform")).replace(/"/g,"&quot;")+'" aria-label="Team name" style="min-width:220px"></div>'+
  '<div class="setrow"><div class="grow"><h3>Appearance</h3><p>Porcelain light by default, true-black dark.</p></div>'+
  '<div class="seg" role="group" aria-label="Appearance"><button data-theme-set="light" class="'+(!dark?"on":"")+'">Light</button><button data-theme-set="dark" class="'+(dark?"on":"")+'">Dark</button></div></div>'+
  '<div class="setrow"><div class="grow"><h3>Collapsed sidebar</h3><p>Icons only, for a wider reading column. Shortcut <kbd>[</kbd>.</p></div>'+
  '<button class="switch" role="switch" aria-checked="'+document.body.classList.contains("collapsed")+'" id="collapseSwitch" aria-label="Toggle collapsed sidebar"></button></div></div>'+
- csvSectionHTML()+
+ csvSectionHTML()+apexSectionHTML()+
  '<div class="section"><h2>Data sources</h2><p class="hint">Mock integrations, labelled as such. Toggling one only changes this page.</p>'+ints+'</div>'+
  '<div class="section"><h2>Keyboard</h2><div class="keys">'+
  '<div><span>Command palette</span><span><kbd>⌘</kbd> <kbd>K</kbd></span></div>'+
@@ -743,13 +784,15 @@ function render(opts){
   focusInv=ae&&ae.getAttribute&&ae.getAttribute("data-inv"),
   caret=ae&&typeof ae.selectionStart==="number"?ae.selectionStart:null,
   scrollY=window.scrollY;
- $("#app").innerHTML=VIEWS[state.view]();
+ document.body.setAttribute("data-dataset",DATASET);
+ $("#app").innerHTML=datasetBarHTML()+apexViewHTML();
  var sec=$("#app .view");
  if(sec&&(opts.enter||lastView!==state.view))sec.classList.add("enter");
  if(opts.swapDetail){var sd=$(".stagedetail");if(sd)sd.classList.add("swap")}
  lastView=state.view;
- $("#crumb").textContent=TITLES[state.view];
- $("#wsSub").textContent=SOURCE.kind==="csv"?("Your CSV · "+SOURCE.file):"Sample data · 12 engineers";
+ $("#crumb").textContent=TITLES[state.view]+(DATASET==="apex"&&(state.view==="brief"||state.view==="landing")?" · Apex":"");
+ $("#wsName").textContent=DATASET==="apex"&&APEX.snapshot?APEX.snapshot.workspace.name:(store.get("wsName",null)||"Atlas — Platform");
+ $("#wsSub").textContent=DATASET==="apex"?("Apex · "+(APEX.snapshot?APEX.snapshot.workspace.name:"not connected")):SOURCE.kind==="csv"?("Your CSV · "+SOURCE.file):"Sample data · 12 engineers";
  saveState();renderNav();bindView();bindExtra();
  if(!focusId&&(focusStage!==null&&focusStage!==undefined||focusInv!==null&&focusInv!==undefined)){
   var sel=focusStage!==null&&focusStage!==undefined?'.stagebar [data-stage="'+focusStage+'"]':'.invbar [data-inv="'+focusInv+'"]';
@@ -837,6 +880,7 @@ $("#menubtn").addEventListener("click",function(){document.body.classList.contai
 $("#closeNavBtn").addEventListener("click",function(){closeNav()});
 $("#scrim").addEventListener("click",function(){closeNav()});
 $$("[data-period]").forEach(function(b){b.addEventListener("click",function(){
+ if(DATASET==="apex")return;
  var cap=captureMotion();
  state.period=b.getAttribute("data-period");
  $$("[data-period]").forEach(function(x){x.classList.toggle("on",x===b)});
@@ -1162,14 +1206,16 @@ function applyCSV(text,fileName,quiet){
   (res.hasStages?".":". No stage columns, so the stage split is estimated from active/wait hours.")+
   " Stored only in this browser; every view now derives from your rows."};
  store.set("csvText",text);store.set("csvFile",fileName);
- if(!quiet){var cap=captureMotion();state.view="brief";render({cap:cap,tween:true,enter:true,growBars:true});toast("Your CSV is live — provenance stated on the Brief")}
+ if(!quiet){DATASET="csv";apexStoreSet(APEX_KEYS.dataset,"csv");var cap=captureMotion();state.view="brief";render({cap:cap,tween:true,enter:true,growBars:true});toast("Your CSV is live — provenance stated on the Brief")}
  return true;
 }
-function restoreSample(){
+function restoreSample(){apexSetDataset("sample")}
+function removeCSV(){
  if(SAMPLE_DATA)DATA=JSON.parse(JSON.stringify(SAMPLE_DATA));
  SOURCE={kind:"sample",file:null,asOf:null,stageEstimated:false};
  csvState={error:null,ok:null};store.set("csvText",null);store.set("csvFile",null);
- render();toast("Back to the labelled sample data");
+ DATASET="sample";apexStoreSet(APEX_KEYS.dataset,"sample");
+ render();toast("Stored CSV removed — back to the labelled sample data");
 }
 function csvSectionHTML(){
  return '<div class="section" id="csvSection"><h2 id="csvHeading" tabindex="-1">Your data (CSV)</h2><p class="hint">Weekly squad rows in, every view re-derived. Parsed and stored only in this browser — never uploaded. Clear it any time below.</p>'+
@@ -1177,7 +1223,7 @@ function csvSectionHTML(){
  '<button class="btn primary" id="csvPick">Choose CSV file</button>'+
  '<button class="btn" id="csvSample">Load sample CSV</button>'+
  '<button class="btn" id="csvTemplate">Download template</button>'+
- (SOURCE.kind==="csv"?'<button class="btn" id="csvRestore">Back to sample data</button>':"")+'</div>'+
+ (store.get("csvText",null)?'<button class="btn" id="csvRestore">Back to sample data</button><button class="btn" id="csvRemove">Remove stored CSV</button>':"")+'</div>'+
  '<input type="file" id="csvFile" accept=".csv,text/csv" hidden>'+
  '<p class="small muted" style="margin-top:14px">Required: <code>week,squad,deploys,failed,lead_h,incidents,mttr_h,throughput,wip,aging,active_h,wait_h</code><br>'+
  'Optional: mix <code>feature,defect,debt,risk,support</code> (must sum to throughput), stages <code>coding_h,pickup_h,review_h,deploy_h</code>, <code>pr_lines</code>, <code>rollback_pct</code>. One row per squad per week.</p>'+
@@ -1186,6 +1232,7 @@ function csvSectionHTML(){
  '</div></div>';
 }
 function exportBrief(){
+ if(DATASET==="apex"){exportApexBrief();return}
  var x=d(),al=computeAlerts();
  var md="# Flow Pulse — Pulse Brief ("+x.range+")\n\n"+
   "Review pickup wait: median "+x.agree.pickup.toFixed(1)+"h for a first review.\n\n"+
@@ -1203,7 +1250,7 @@ function exportBrief(){
  function fallback(){var t=document.createElement("textarea");t.value=md;document.body.appendChild(t);t.select();
   try{document.execCommand("copy");done()}catch(e){toast("Copy failed — clipboard unavailable")}t.remove()}
 }
-function bindExtra(){
+function bindExtra(){bindApex();
  var ex=$("#exportBtn");if(ex)ex.addEventListener("click",exportBrief);
  var dp=$("#demoPickup");
  if(dp)dp.addEventListener("input",function(){
@@ -1239,6 +1286,7 @@ function bindExtra(){
   a.href=URL.createObjectURL(blob);a.download="flow-pulse-template.csv";a.click();
   setTimeout(function(){URL.revokeObjectURL(a.href)},2000);toast("Template downloaded — replace rows with your squads")});
  var cr=$("#csvRestore");if(cr)cr.addEventListener("click",restoreSample);
+ var crm=$("#csvRemove");if(crm)crm.addEventListener("click",removeCSV);
 }
 function readCSV(f){
  var r=new FileReader();
@@ -1246,6 +1294,414 @@ function readCSV(f){
  r.onerror=function(){csvState={error:"Could not read that file. Nothing was changed.",ok:null};render()};
  r.readAsText(f);
 }
+
+/* ---------- Apex dataset: fully separate from Sample and Your CSV ----------
+   Own localStorage keys (flowpulse-apex.*). Fetching, refreshing, errors and
+   dataset switching never write the sample/CSV keys (flowpulse2.*) and never
+   mutate the sample/CSV DATA. The token is BYOK: stored only under its own
+   key, shown masked to the last 4, sent only as a Bearer header to Apex,
+   never included in exports. Removing it drops the stored snapshot too. */
+var APEX_KEYS={token:"flowpulse-apex.token",snapshot:"flowpulse-apex.snapshot",
+ dataset:"flowpulse-apex.dataset",period:"flowpulse-apex.period"};
+var APEX_ENDPOINT="https://apex-agile.vercel.app/api/integrations/flow-pulse/snapshot";
+function apexStoreGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function apexStoreSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function apexStoreRemove(k){try{localStorage.removeItem(k)}catch(e){}}
+function apexValidSnapshot(s){
+ return !!(s&&typeof s==="object"&&s.workspace&&typeof s.workspace.name==="string"&&
+  isFinite(Date.parse(s.fetched_at))&&Array.isArray(s.issues)&&Array.isArray(s.history)&&
+  [7,28,90].indexOf(s.period_days)>=0);
+}
+var APEX={token:apexStoreGet(APEX_KEYS.token)||"",snapshot:null,error:null,loading:false,
+ period:[7,28,90].indexOf(+apexStoreGet(APEX_KEYS.period))>=0?+apexStoreGet(APEX_KEYS.period):28};
+(function(){try{var raw=apexStoreGet(APEX_KEYS.snapshot);
+ if(raw){var parsed=JSON.parse(raw);
+  if(apexValidSnapshot(parsed)){APEX.snapshot=parsed;
+   if(!apexStoreGet(APEX_KEYS.period))APEX.period=parsed.period_days;}
+  else apexStoreRemove(APEX_KEYS.snapshot);}}catch(e){apexStoreRemove(APEX_KEYS.snapshot)}})();
+var DATASET=["sample","csv","apex"].indexOf(apexStoreGet(APEX_KEYS.dataset))>=0
+ ?apexStoreGet(APEX_KEYS.dataset):null;
+function apexInitDataset(){
+ if(DATASET==="sample"&&SOURCE.kind==="csv"){
+  if(SAMPLE_DATA)DATA=JSON.parse(JSON.stringify(SAMPLE_DATA));
+  SOURCE={kind:"sample",file:null,asOf:null,stageEstimated:false};
+ }else if(DATASET==="csv"&&SOURCE.kind!=="csv"){
+  DATASET="sample"; /* stored CSV missing/unreadable: fall back in memory only */
+ }else if(!DATASET){
+  DATASET=SOURCE.kind==="csv"?"csv":"sample";
+ }
+}
+function apexSetDataset(ds){
+ if(ds==="csv"){
+  var text=store.get("csvText",null);
+  if(!text){toast("No CSV stored yet — import one first. Nothing was changed.");go("settings-csv");return}
+  if(!applyCSV(text,store.get("csvFile","your.csv"),true)){
+   toast("Stored CSV could not be read — dataset unchanged.");return}
+ }
+ if(ds==="sample"&&SAMPLE_DATA){
+  DATA=JSON.parse(JSON.stringify(SAMPLE_DATA));
+  SOURCE={kind:"sample",file:null,asOf:null,stageEstimated:false};
+ }
+ DATASET=ds;apexStoreSet(APEX_KEYS.dataset,ds);render();
+ toast(ds==="apex"?"Apex dataset — sample and CSV data are untouched.":
+  ds==="csv"?"Your CSV dataset.":"Sample dataset — your CSV and Apex data are untouched.");
+}
+function datasetBarHTML(){
+ var btn=function(ds,label){return '<button data-dataset="'+ds+'" class="'+(DATASET===ds?"on":"")+
+  '" aria-pressed="'+(DATASET===ds)+'">'+label+'</button>'};
+ var period=DATASET==="apex"?'<span class="dslabel" id="apexPeriodLabel">Period</span>'+
+  '<div class="seg" role="group" aria-labelledby="apexPeriodLabel">'+
+  [7,28,90].map(function(p){return '<button data-apex-period="'+p+'" class="'+
+   (APEX.period===p?"on":"")+'" aria-pressed="'+(APEX.period===p)+'">'+p+' days</button>'}).join("")+
+  '</div>':"";
+ return '<div class="datasetbar"><span class="dslabel" id="datasetLabel">Dataset</span>'+
+  '<div class="seg" role="group" aria-labelledby="datasetLabel">'+
+  btn("sample","Sample")+btn("csv","Your CSV")+btn("apex","Apex")+'</div>'+period+
+  '<span class="dsnote">Three separate datasets. Switching, fetching or an error never merges or overwrites another dataset.</span></div>';
+}
+function apexViewHTML(){
+ if(DATASET!=="apex")return VIEWS[state.view]();
+ if(state.view==="settings")return settingsHTML();
+ if(state.view==="brief"||state.view==="landing")return apexBriefHTML();
+ var why={deploys:"Deploy-level rows come from a deploy source, not from Apex issues.",
+  agreements:"Working agreements are set against review/deploy timings Apex does not carry.",
+  investment:"Investment mix needs PR categorisation Apex issues do not carry.",
+  simulator:"The simulator models deploy levers Apex does not carry."}[state.view]||"";
+ return '<section class="view on"><div class="pagehead"><h1>'+TITLES[state.view]+
+  ' — not available from Apex</h1><p>'+why+
+  ' Nothing from the sample or CSV dataset is shown here in its place. '+
+  'Switch dataset above to see it from Sample or Your CSV, or open the Apex Pulse Brief.</p></div>'+
+  '<div class="acts" style="margin-top:22px"><button class="btn primary" data-go="brief">Open Apex Pulse Brief</button></div></section>';
+}
+/* ----- metrics: history only, exact definitions in the brief footnote ----- */
+function apexMedian(vals){
+ if(!vals.length)return null;
+ var a=vals.slice().sort(function(x,y){return x-y}),m=Math.floor(a.length/2);
+ return a.length%2?a[m]:(a[m-1]+a[m])/2;
+}
+function apexCompute(snap){
+ var DAY=86400000,end=Date.parse(snap.fetched_at),days=snap.period_days,start=end-days*DAY;
+ var issues=snap.issues||[],history=(snap.history||[]).filter(function(h){
+  return h&&h.issue_key&&isFinite(Date.parse(h.changed_at))});
+ var byKey={};issues.forEach(function(i){byKey[i.key]=i});
+ var norm=function(s){return String(s||"").trim().toLowerCase().replace(/[\s_-]+/g,"")}; /* Apex ids: todo/inprogress/inreview/done */
+ var inPeriod=function(t){return t>=start&&t<=end};
+ var doneByIssue={},doneTransitions=0;
+ history.forEach(function(h){
+  if(norm(h.to_status)==="done"&&inPeriod(Date.parse(h.changed_at))){
+   doneTransitions++;
+   var t=Date.parse(h.changed_at);
+   if(doneByIssue[h.issue_key]===undefined||t<doneByIssue[h.issue_key])doneByIssue[h.issue_key]=t;
+  }});
+ var doneKeys=Object.keys(doneByIssue);
+ var lead=[],cycle=[];
+ doneKeys.forEach(function(k){
+  var doneAt=doneByIssue[k],issue=byKey[k];
+  if(issue&&isFinite(Date.parse(issue.created_at))&&Date.parse(issue.created_at)<=doneAt)
+   lead.push((doneAt-Date.parse(issue.created_at))/DAY);
+  var firstIP=null;
+  history.forEach(function(h){
+   if(h.issue_key===k&&norm(h.to_status)==="inprogress"){
+    var t=Date.parse(h.changed_at);
+    if(t<=doneAt&&(firstIP===null||t<firstIP))firstIP=t;}});
+  if(firstIP!==null)cycle.push((doneAt-firstIP)/DAY);
+ });
+ var histByIssue={};
+ history.forEach(function(h){(histByIssue[h.issue_key]=histByIssue[h.issue_key]||[]).push(h)});
+ Object.keys(histByIssue).forEach(function(k){histByIssue[k].sort(function(a,b){
+  return Date.parse(a.changed_at)-Date.parse(b.changed_at)})});
+ var stageVals={},stageLabel={};
+ Object.keys(histByIssue).forEach(function(k){
+  var rows=histByIssue[k];
+  for(var i=0;i+1<rows.length;i++){
+   var t0=Date.parse(rows[i].changed_at),t1=Date.parse(rows[i+1].changed_at);
+   if(norm(rows[i].to_status)!==norm(rows[i+1].from_status))continue; /* gap: status unknown */
+   if(!inPeriod(t1)||t1<t0)continue;
+   var st=String(rows[i].to_status).trim();
+   (stageVals[norm(st)]=stageVals[norm(st)]||[]).push((t1-t0)/DAY);
+   stageLabel[norm(st)]=st;
+  }});
+ var stages=Object.keys(stageVals).map(function(k){
+  return{status:stageLabel[k],medianDays:apexMedian(stageVals[k]),n:stageVals[k].length};
+ }).sort(function(a,b){return b.medianDays-a.medianDays});
+ var wipIssues=issues.filter(function(i){
+  return norm(i.status)==="inprogress"||norm(i.status)==="inreview"});
+ var agingList=wipIssues.map(function(i){
+  var rows=histByIssue[i.key]||[],last=null;
+  rows.forEach(function(h){if(norm(h.to_status)===norm(i.status)){
+   var t=Date.parse(h.changed_at);if(last===null||t>last)last=t;}});
+  return{key:i.key,title:i.title||"",status:i.status,blocked:!!i.blocked,url:i.url||null,
+   ageDays:last===null?null:(end-last)/DAY};
+ }).sort(function(a,b){
+  if(a.ageDays===null&&b.ageDays===null)return 0;
+  if(a.ageDays===null)return 1;if(b.ageDays===null)return -1;
+  return b.ageDays-a.ageDays});
+ var agingKnown=agingList.filter(function(a){return a.ageDays!==null})
+  .map(function(a){return a.ageDays});
+ var statusCounts={};
+ issues.forEach(function(i){var st=String(i.status||"Unknown").trim();
+  statusCounts[st]=(statusCounts[st]||0)+1});
+ var historySince=snap.history_since&&isFinite(Date.parse(snap.history_since))
+  ?Date.parse(snap.history_since):null;
+ return{periodDays:days,start:start,end:end,historySince:historySince,
+  coversFullPeriod:historySince!==null&&historySince<=start,
+  historyRows:history.length,issueCount:issues.length,
+  throughput:doneKeys.length,doneTransitions:doneTransitions,
+  lead:{medianDays:apexMedian(lead),n:lead.length},
+  cycle:{medianDays:apexMedian(cycle),n:cycle.length},
+  wip:{count:wipIssues.length,n:issues.length},
+  blocked:{count:issues.filter(function(i){return !!i.blocked}).length,n:issues.length},
+  aging:{medianDays:apexMedian(agingKnown),n:agingKnown.length,
+   unknown:agingList.length-agingKnown.length,list:agingList},
+  stages:stages,statusCounts:statusCounts,
+  truncated:snap.truncated||{issues:false,history:false}};
+}
+function apexFmtDays(v){
+ if(v===null||v===undefined)return "—";
+ if(v<1)return Math.round(v*24*10)/10+" h";
+ return (Math.round(v*10)/10)+" days";
+}
+function apexFmtDate(t){
+ if(t===null||t===undefined||!isFinite(t))return "unknown date";
+ return new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+}
+function apexFmtDateTime(iso){
+ var t=Date.parse(iso);if(!isFinite(t))return String(iso||"unknown");
+ return new Date(t).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",
+  hour:"2-digit",minute:"2-digit"});
+}
+function apexMasked(){return APEX.token?"••••"+APEX.token.slice(-4):""}
+function apexConnectHTML(){
+ var status=APEX.token
+  ?'<p class="hint">Token saved in this browser only (<span class="mono">'+esc(apexMasked())+
+   '</span>), sent only to Apex as a Bearer header. Paste a new token to replace it.</p>'
+  :'<p class="hint">Paste an Apex token with the <code>issues:read</code> scope. It is stored only in this browser, under its own key, and sent only to Apex.</p>';
+ var snap=APEX.snapshot
+  ?'<p class="hint" style="margin-top:8px">Last snapshot: '+esc(APEX.snapshot.workspace.name)+
+   ' · fetched '+esc(apexFmtDateTime(APEX.snapshot.fetched_at))+' · '+APEX.snapshot.period_days+
+   ' days · '+APEX.snapshot.issues.length+' issues · '+APEX.snapshot.history.length+' history rows.</p>'
+  :'<p class="hint" style="margin-top:8px">No Apex snapshot fetched yet.</p>';
+ return '<div class="apexpanel" id="apexConnect"><h2>Apex connection</h2>'+status+snap+
+  (APEX.error?'<div class="errbox" role="alert" id="apexError">'+esc(APEX.error)+
+   (APEX.snapshot?' Showing the last snapshot fetched '+esc(apexFmtDateTime(APEX.snapshot.fetched_at))+'.':"")+'</div>':"")+
+  '<div class="tokenrow"><label class="small muted" for="apexToken" style="font-weight:600">Apex token</label>'+
+  '<input class="textin" id="apexToken" type="password" autocomplete="off" spellcheck="false" '+
+  'placeholder="'+(APEX.token?"Paste a new token to replace":"Paste issues:read token")+'">'+
+  '<button class="btn primary" id="apexConnectBtn"'+(APEX.loading?" disabled":"")+'>'+
+  (APEX.loading?"Fetching…":APEX.token?"Save &amp; fetch":"Connect &amp; fetch")+'</button>'+
+  (APEX.token?'<button class="btn" id="apexRefresh"'+(APEX.loading?" disabled":"")+'>Refresh</button>'+
+   '<button class="btn" id="apexRemove">Remove token</button>':"")+
+  '</div><p class="tiny" style="margin-top:10px">Removing the token also drops the stored Apex snapshot. Sample and CSV data are not touched.</p></div>';
+}
+function apexSectionHTML(){
+ return '<div class="section" id="apexSection"><h2>Apex</h2>'+
+  '<p class="hint">Read-only issue history from Apex Agile, as its own dataset. '+
+  'Apex carries no deploy or incident data, so DORA deploy frequency, change failure and restore time stay sample/CSV-only and are labelled unavailable in the Apex view.</p>'+
+  apexConnectHTML()+'</div>';
+}
+function apexMetric(name,key,valDisplay,rawVal,n,cause){
+ return '<div class="metric" data-apex-metric="'+key+'" data-value="'+
+  (rawVal===null||rawVal===undefined?"":rawVal)+'" data-n="'+n+'">'+
+  '<div class="name">'+name+'</div><div class="val">'+valDisplay+'</div>'+
+  '<div class="nlab">n='+n+'</div><p class="cause">'+cause+'</p></div>';
+}
+function apexBriefHTML(){
+ var snap=APEX.snapshot;
+ if(!snap){
+  return '<section class="view on"><p class="eyebrow">Pulse Brief · Apex</p>'+
+   '<h1 class="lede">Connect Apex to see flow from your own issues — no sample numbers in its place.</h1>'+
+   '<p class="sub">Throughput, lead and cycle time, WIP and stage waits are computed only from recorded Apex status history, with the sample size (n) on every metric. Until a snapshot is fetched there is nothing to show, and nothing is invented.</p>'+
+   apexConnectHTML()+
+   '<div class="section"><h2>DORA from Apex</h2><p class="hint">Deploy frequency, change failure rate and restore time are unavailable from Apex — issues carry no deploy or incident data. They remain sample/CSV-only and are never carried into this view.</p></div></section>';
+ }
+ var m=apexCompute(snap);
+ var building=!m.coversFullPeriod||m.historyRows===0;
+ var lede;
+ if(m.throughput===0){
+  lede='No issues reached Done in the last '+m.periodDays+' days (n=0 Done transitions recorded).';
+ }else{
+  lede=m.throughput+' issue'+(m.throughput===1?"":"s")+' reached Done in the last '+m.periodDays+
+   ' days'+(m.cycle.medianDays!==null
+    ?', median cycle time <span class="hl">'+apexFmtDays(m.cycle.medianDays)+'</span> (n='+m.cycle.n+').'
+    :'. Cycle time needs a recorded In Progress transition, so it is not shown yet (n=0).');
+ }
+ var banner=building
+  ?'<div class="warnbox" id="apexHistoryBuilding"><b>History building since '+
+   esc(apexFmtDate(m.historySince))+'.</b> '+
+   (m.historyRows===0
+    ?'No status transitions are recorded yet, so throughput is a real count of 0 and lead, cycle, aging and stage waits have no data (n=0) rather than invented zeroes. '
+    :'Recorded history does not cover the full '+m.periodDays+'-day period, so period metrics count only transitions recorded since then. ')+
+   'As issues move in Apex, throughput, lead and cycle medians, stage waits and aging WIP will fill in here.</div>'
+  :"";
+ var trunc=(m.truncated.issues||m.truncated.history)
+  ?'<div class="warnbox"><b>Snapshot truncated by Apex</b> ('+
+   [m.truncated.issues?"issues":null,m.truncated.history?"history":null].filter(Boolean).join(" and ")+
+   '), so counts and medians may understate the workspace.</div>':"";
+ var metrics='<div class="metrics apexmetrics">'+
+  apexMetric("Throughput","throughput",m.throughput,m.throughput,m.throughput,
+   'Distinct issues with a Done transition in the period ('+m.doneTransitions+' Done transition'+
+   (m.doneTransitions===1?"":"s")+' recorded).')+
+  apexMetric("Lead time, median","lead",apexFmtDays(m.lead.medianDays),m.lead.medianDays,m.lead.n,
+   m.lead.n?'Created → first Done in period, for completed issues with a created date.'
+    :'No completed issue with a created date in the period yet — history building, no number invented.')+
+  apexMetric("Cycle time, median","cycle",apexFmtDays(m.cycle.medianDays),m.cycle.medianDays,m.cycle.n,
+   m.cycle.n?'First In Progress → first Done in period.'
+    :'No completed issue has a recorded In Progress transition yet — history building.')+
+  apexMetric("WIP now","wip",m.wip.count,m.wip.count,m.wip.n,
+   'Issues currently In Progress or In Review, of '+m.wip.n+' issues in the snapshot.')+
+  apexMetric("Blocked now","blocked",m.blocked.count,m.blocked.count,m.blocked.n,
+   'Issues flagged blocked in Apex, of '+m.blocked.n+' issues in the snapshot.')+
+  apexMetric("Aging WIP, median","aging",apexFmtDays(m.aging.medianDays),m.aging.medianDays,m.aging.n,
+   m.aging.n?'Time in current status from the last recorded transition into it.'+
+     (m.aging.unknown?' '+m.aging.unknown+' WIP issue(s) have no recorded transition, so their age is unknown.':"")
+    :'No WIP issue has a recorded transition into its current status, so age is unknown — not guessed from created date.')+
+  '</div>';
+ var stageRows=m.stages.length?m.stages.map(function(st){
+   return '<div class="apexrow" data-apex-stage="'+esc(st.status)+'" data-value="'+st.medianDays+
+    '" data-n="'+st.n+'"><span class="k">'+esc(st.status)+'</span><span class="v">'+
+    apexFmtDays(st.medianDays)+'</span><span class="n">median · n='+st.n+' completed stay'+
+    (st.n===1?"":"s")+'</span></div>'}).join("")
+  :'<p class="hint">No completed stage stays recorded in the period yet (n=0). Stage medians appear once an issue has two consecutive recorded transitions — history building since '+
+   esc(apexFmtDate(m.historySince))+'.</p>';
+ var agingRows=m.aging.list.length?m.aging.list.slice(0,8).map(function(a){
+   var link=a.url&&/^https?:\/\//.test(a.url)
+    ?' <a href="'+esc(a.url)+'" target="_blank" rel="noopener noreferrer">Open in Apex</a>':"";
+   return '<div class="apexrow" data-apex-aging="'+esc(a.key)+'" data-value="'+
+    (a.ageDays===null?"":a.ageDays)+'"><span class="k">'+esc(a.key)+' · '+esc(a.title)+
+    '<span>'+esc(a.status)+(a.blocked?" · blocked":"")+link+'</span></span><span class="v">'+
+    (a.ageDays===null?"unknown":apexFmtDays(a.ageDays))+'</span><span class="n">'+
+    (a.ageDays===null?"no recorded transition — history building":"in current status")+'</span></div>'}).join("")
+  :'<p class="hint">No work in progress right now (n=0 of '+m.issueCount+' issues).</p>';
+ var statusLine=Object.keys(m.statusCounts).sort().map(function(k){
+   return esc(k)+": "+m.statusCounts[k]}).join(" · ")||"No issues in the snapshot.";
+ var projects=(snap.projects||[]).map(function(p){
+   return esc(p.key||"")+(p.name?" — "+esc(p.name):"")}).join(" · ");
+ return '<section class="view on"><p class="eyebrow">Pulse Brief · Apex · Last '+m.periodDays+
+  ' days · '+esc(snap.workspace.name)+'</p>'+
+  '<h1 class="lede">'+lede+'</h1>'+
+  '<p class="prov">Apex workspace '+esc(snap.workspace.name)+' · fetched '+
+  esc(apexFmtDateTime(snap.fetched_at))+' · history since '+esc(apexFmtDate(m.historySince))+
+  ' · '+m.issueCount+' issues · '+m.historyRows+' history rows'+
+  (projects?' · Projects: '+projects:"")+'. Token stored only in this browser; sample and CSV datasets are separate and untouched.</p>'+
+  banner+trunc+metrics+apexConnectHTML()+
+  '<div class="section"><h2>Where time waits, by status</h2>'+
+  '<p class="hint">Median completed stay per status, from consecutive recorded transitions ending in the period. The stay before the first recorded transition is excluded — its start is unknown.</p>'+
+  '<div class="apexrows">'+stageRows+'</div></div>'+
+  '<div class="section"><h2>Aging WIP</h2><p class="hint">Oldest first. Age is time in the current status from the last recorded transition into it; where no transition is recorded the age is unknown, never derived silently from the created date. n='+m.aging.n+' known, '+m.aging.unknown+' unknown.</p>'+
+  '<div class="apexrows">'+agingRows+'</div>'+
+  '<p class="tiny" style="margin-top:10px">Current statuses — '+statusLine+'</p></div>'+
+  '<div class="section"><h2>DORA from Apex</h2><p class="hint">Unavailable from Apex. Apex issues carry no deploy or incident data, so these stay sample/CSV-only and no sample value is carried into this view.</p>'+
+  '<div class="doragrid">'+
+  '<div class="dora"><b>Deploy frequency</b><span>Unavailable from Apex (sample-only)</span></div>'+
+  '<div class="dora"><b>Change failure rate</b><span>Unavailable from Apex (sample-only)</span></div>'+
+  '<div class="dora"><b>Failed deploy recovery</b><span>Unavailable from Apex (sample-only)</span></div>'+
+  '</div></div>'+
+  '<div class="section"><h2>How these numbers are computed</h2><ul class="defs">'+
+  '<li>Period is the '+m.periodDays+' days ending at the snapshot fetched-at time; a transition counts when its timestamp is inside that window, endpoints included.</li>'+
+  '<li>Throughput (n='+m.throughput+'): distinct issues with a Done transition in the period. Reaching Done again after a reopen does not double-count.</li>'+
+  '<li>Lead time (n='+m.lead.n+'): median of created → first Done in period. Cycle time (n='+m.cycle.n+'): median of first recorded In Progress → that Done. Issues missing the needed timestamp or transition are excluded, and n says how many were included.</li>'+
+  '<li>WIP (n='+m.wip.n+' issues) and blocked (n='+m.blocked.n+') are current snapshot counts. Aging uses the last recorded transition into the current status; unknown where none is recorded.</li>'+
+  '<li>Stage waits are medians of completed stays between consecutive recorded transitions ending in the period, with n per status.</li>'+
+  '</ul><div class="acts" style="margin-top:20px"><button class="btn" id="apexExport">Copy Apex brief</button></div></div></section>';
+}
+function apexErrorMessage(e,status,retryAfter){
+ if(status===401)return "Apex rejected the token (401). Check the token is current, then try again.";
+ if(status===403)return "Apex refused access (403). The token likely lacks the issues:read scope or access to this workspace.";
+ if(status===429)return "Apex rate-limited this token (429)."+
+  (retryAfter?" Retry after "+retryAfter+" seconds.":" Wait a little, then refresh.");
+ if(status)return "Apex returned HTTP "+status+". The last snapshot, if any, is unchanged.";
+ if(e&&e.name==="AbortError")return "Apex did not respond in time (timeout). Check the connection, then refresh.";
+ if(e&&e.apexShape)return "Apex returned an unexpected snapshot shape, so nothing was stored. The last snapshot, if any, is unchanged.";
+ return "Could not reach Apex (offline or network error). The last snapshot, if any, is unchanged.";
+}
+function fetchApex(){
+ if(APEX.loading)return Promise.resolve(false);
+ if(!APEX.token){APEX.error="Paste an Apex issues:read token first.";render();return Promise.resolve(false)}
+ APEX.loading=true;render();
+ var ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+ var timeoutMs=window.__FLOW_APEX_TIMEOUT_MS||15000;
+ var timer=ctrl?setTimeout(function(){ctrl.abort()},timeoutMs):null;
+ return fetch(APEX_ENDPOINT+"?days="+APEX.period,{
+   headers:{Authorization:"Bearer "+APEX.token,Accept:"application/json"},
+   signal:ctrl?ctrl.signal:undefined})
+  .then(function(res){
+   if(!res.ok){var err=new Error("http "+res.status);err.status=res.status;
+    err.retryAfter=res.headers&&res.headers.get?res.headers.get("Retry-After"):null;throw err}
+   return res.json().catch(function(){var err=new Error("shape");err.apexShape=true;throw err});
+  })
+  .then(function(snap){
+   if(!apexValidSnapshot(snap)){var err=new Error("shape");err.apexShape=true;throw err}
+   APEX.snapshot=snap;APEX.period=snap.period_days;APEX.error=null;
+   apexStoreSet(APEX_KEYS.snapshot,JSON.stringify(snap));
+   apexStoreSet(APEX_KEYS.period,String(snap.period_days));
+   toast("Apex snapshot fetched — "+snap.issues.length+" issues, "+snap.history.length+" history rows.");
+   return true;
+  })
+  .catch(function(e){
+   APEX.error=apexErrorMessage(e,e&&e.status,e&&e.retryAfter);
+   return false;
+  })
+  .then(function(ok){if(timer)clearTimeout(timer);APEX.loading=false;render();return ok});
+}
+function exportApexBrief(){
+ var snap=APEX.snapshot;
+ if(!snap){toast("No Apex snapshot to copy yet.");return}
+ var m=apexCompute(snap);
+ var md="# Flow Pulse — Apex Pulse Brief ("+snap.workspace.name+", last "+m.periodDays+" days)\n\n"+
+  "- Throughput: "+m.throughput+" distinct issues reached Done (n="+m.throughput+", "+
+   m.doneTransitions+" Done transitions)\n"+
+  "- Lead time median: "+apexFmtDays(m.lead.medianDays)+" (n="+m.lead.n+")\n"+
+  "- Cycle time median: "+apexFmtDays(m.cycle.medianDays)+" (n="+m.cycle.n+")\n"+
+  "- WIP now: "+m.wip.count+" In Progress/In Review (n="+m.wip.n+" issues)\n"+
+  "- Blocked now: "+m.blocked.count+" (n="+m.blocked.n+" issues)\n"+
+  "- Aging WIP median: "+apexFmtDays(m.aging.medianDays)+" (n="+m.aging.n+" known, "+
+   m.aging.unknown+" unknown — no recorded transition)\n"+
+  (m.stages.length?"- Stage wait medians: "+m.stages.map(function(st){
+    return st.status+" "+apexFmtDays(st.medianDays)+" (n="+st.n+")"}).join(", ")+"\n"
+   :"- Stage wait medians: none recorded yet (n=0) — history building since "+
+    apexFmtDate(m.historySince)+"\n")+
+  "- DORA deploy frequency / change failure / restore: unavailable from Apex (sample-only)\n"+
+  "\nProvenance: Apex workspace "+snap.workspace.name+", fetched "+
+  apexFmtDateTime(snap.fetched_at)+", history since "+apexFmtDate(m.historySince)+
+  ". Computed only from recorded status history. Team-level only; Flow Pulse does not rank individuals.\n";
+ function done(){toast("Apex brief copied as markdown")}
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(md).then(done,function(){fallback()});
+ else fallback();
+ function fallback(){var t=document.createElement("textarea");t.value=md;
+  document.body.appendChild(t);t.select();
+  try{document.execCommand("copy");done()}catch(e){toast("Copy failed — clipboard unavailable")}
+  t.remove()}
+}
+function bindApex(){
+ $$("button[data-dataset]").forEach(function(b){b.addEventListener("click",function(){
+  apexSetDataset(b.getAttribute("data-dataset"))})});
+ $$("[data-apex-period]").forEach(function(b){b.addEventListener("click",function(){
+  var p=+b.getAttribute("data-apex-period");
+  if(p===APEX.period)return;
+  APEX.period=p;apexStoreSet(APEX_KEYS.period,String(p));
+  if(APEX.token)fetchApex();else render();
+ })});
+ var connect=$("#apexConnectBtn");
+ if(connect)connect.addEventListener("click",function(){
+  var input=$("#apexToken"),val=input?input.value.trim():"";
+  if(val){APEX.token=val;apexStoreSet(APEX_KEYS.token,val)}
+  if(!APEX.token){APEX.error="Paste an Apex issues:read token first.";render();return}
+  fetchApex();
+ });
+ var refresh=$("#apexRefresh");
+ if(refresh)refresh.addEventListener("click",function(){fetchApex()});
+ var remove=$("#apexRemove");
+ if(remove)remove.addEventListener("click",function(){
+  APEX.token="";APEX.snapshot=null;APEX.error=null;
+  apexStoreRemove(APEX_KEYS.token);apexStoreRemove(APEX_KEYS.snapshot);
+  render();toast("Apex token removed and stored snapshot dropped. Sample and CSV data are untouched.");
+ });
+ var ex=$("#apexExport");
+ if(ex)ex.addEventListener("click",exportApexBrief);
+}
+window.__flowApex={compute:apexCompute,endpoint:APEX_ENDPOINT};
+
 /* ---------- init: restore theme, layout, workspace, CSV ---------- */
 (function init(){
  var t=store.get("theme",null);
@@ -1255,6 +1711,7 @@ function readCSV(f){
  $$("[data-period]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-period")===state.period)});
  var csv=store.get("csvText",null);
  if(csv)applyCSV(csv,store.get("csvFile","your.csv"),true);
+ apexInitDataset();
  render();
 })();
 

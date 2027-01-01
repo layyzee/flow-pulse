@@ -379,12 +379,58 @@ body.collapsed #collapsebtn .ic{transform:rotate(180deg)}
  .metric .val{font-size:30px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.trendarrow path,.ringcheck circle,.ringcheck path{stroke-dashoffset:0}}
+/* ---------- interface-review fixes (preview) ---------- */
+/* HIGH 1: focus ring inside the clipped stage bar, distinct from selected inset ring */
+.stagebar button:focus-visible,.invbar button:focus-visible{outline:none;opacity:1;z-index:1;box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 5px var(--accent)}
+.stagebar button.sel:focus-visible{box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 4px var(--ink),inset 0 0 0 7px var(--accent)}
+.stagecell{cursor:pointer}
+/* HIGH 2: drawer close control, mobile only */
+#closeNavBtn{display:none;margin-left:auto}
+@media(max-width:860px){body.navopen #closeNavBtn{display:grid}}
+/* MEDIUM 4: lever scale endpoints + zero tick */
+.leverscale{position:relative;display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:-4px;min-height:18px;font-variant-numeric:tabular-nums}
+.leverscale .zero{position:absolute;transform:translateX(-50%);color:var(--muted);font-weight:600}
+.leverscale .zero::before{content:"";position:absolute;left:50%;top:-7px;width:1px;height:5px;background:var(--line2)}
+/* MEDIUM 5: CSV anchor offset under sticky topbar */
+#csvSection{scroll-margin-top:76px}
+#csvHeading:focus{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+/* MEDIUM 6: persistent visible labels */
+.field{display:flex;flex-direction:column;gap:5px}
+.field>label,.pallabel{font-size:12px;font-weight:600;color:var(--muted)}
+.controls{align-items:flex-end}
+.controls .field.growfield{flex:1 1 200px;min-width:0}
+#deploySearch{flex:none;width:100%}
+#closeNavBtn:focus{outline:2px solid var(--accent);outline-offset:2px}
+.pallabel{display:block;padding:14px 20px 0}
+.palbox input{padding-top:8px}
+/* MEDIUM 7: investment status stays in its column at tablet width */
+@media(max-width:860px){
+ .invrow{grid-template-columns:minmax(0,1.2fr) .5fr .7fr auto}
+ .invrow>span:last-child{justify-self:end}
+ .invrow .status{white-space:nowrap}
+}
+@media(max-width:560px){
+ .invrow{gap:10px;padding:14px 4px}
+ .invrow .num{font-size:15px}
+ .invrow .rng{font-size:12.5px}
+}
+/* Deploys 320px overflow: 1fr column could not shrink below the nowrap
+   deploy title, so grid tracks exceeded the row. Allow shrink; the title
+   already ellipsises and the full text stays in the button's name. */
+@media(max-width:860px){
+ .drow{grid-template-columns:minmax(0,1fr) auto 24px}
+ .drow .svc,.drow .meta{min-width:0}
+}
+@media(max-width:360px){
+ .drow{grid-template-columns:minmax(0,1fr) 24px;grid-template-areas:"svc chev" "meta chev" "st chev"}
+ .drow .stcell{justify-self:start;margin-top:3px}
+}
 </style>
 </head>
 <body>
 <div id="scrim" aria-hidden="true"></div>
 <aside id="sidebar" aria-label="Primary">
-  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="3.4" height="11" rx="1" fill="currentColor" stroke="none"/><rect x="8.2" y="4" width="3.4" height="16" rx="1" fill="#d97706" stroke="none"/><rect x="13.4" y="12" width="3.4" height="8" rx="1" fill="currentColor" stroke="none"/><rect x="18.6" y="16" width="3.4" height="4" rx="1" fill="currentColor" stroke="none"/></svg></span><span class="bname"><b>Flow Pulse</b><span class="tag">Find the wait in your flow</span></span></div>
+  <div class="brand"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="3.4" height="11" rx="1" fill="currentColor" stroke="none"/><rect x="8.2" y="4" width="3.4" height="16" rx="1" fill="#d97706" stroke="none"/><rect x="13.4" y="12" width="3.4" height="8" rx="1" fill="currentColor" stroke="none"/><rect x="18.6" y="16" width="3.4" height="4" rx="1" fill="currentColor" stroke="none"/></svg></span><span class="bname"><b>Flow Pulse</b><span class="tag">Find the wait in your flow</span></span><button class="iconbtn" id="closeNavBtn" aria-label="Close menu"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="ws"><b id="wsName">Atlas — Platform</b><span id="wsSub">Sample data · 12 engineers</span></div>
   <nav id="mainNav"></nav>
   <div class="sidefoot">
@@ -395,7 +441,7 @@ body.collapsed #collapsebtn .ic{transform:rotate(180deg)}
 
 <main>
   <header id="topbar">
-    <button class="iconbtn" id="menubtn" aria-label="Open menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="iconbtn" id="menubtn" aria-label="Open menu" aria-haspopup="true" aria-expanded="false" aria-controls="sidebar"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <span class="crumb" id="crumb">Pulse Brief</span>
     <span class="spacer"></span>
     <button class="searchbtn" id="searchbtn" aria-label="Open command palette"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="stext">Search or jump to…</span><span class="spacer"></span><kbd>⌘K</kbd></button>
@@ -409,7 +455,8 @@ body.collapsed #collapsebtn .ic{transform:rotate(180deg)}
 
 <div id="palette" role="dialog" aria-modal="true" aria-label="Command palette">
   <div class="palbox">
-    <input id="palInput" type="text" placeholder="Jump to a view, or run a command…" autocomplete="off" aria-label="Command search">
+    <label class="pallabel" for="palInput">Search commands</label>
+    <input id="palInput" type="text" placeholder="Jump to a view, or run a command…" autocomplete="off">
     <div class="pallist" id="palList"></div>
     <div class="palfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span><span><kbd>1</kbd>–<kbd>7</kbd> switch views</span></div>
   </div>
@@ -473,7 +520,7 @@ var csvState={error:null,ok:null};
 var state={view:store.get("view","landing"),period:store.get("period","28"),stage:1,inv:3,
  deployFilter:store.get("deployFilter","all"),deploySvc:store.get("deploySvc","all"),deployQ:"",openDeploy:-1,
  targets:store.get("targets",{pickup:4,pr:400,deploy:4,rollback:90}),rota:store.get("rota",false),
- demoPickup:null,sim:{wip:0,batch:0,auto:0,review:0},
+ demoPickup:null,demoPickupFor:null,sim:{wip:0,batch:0,auto:0,review:0},
  integrations:[{name:"GitHub",desc:"PRs, commits and deploy events",on:false},{name:"Linear",desc:"Issues, for investment balance",on:false},{name:"PagerDuty",desc:"Incidents, for recovery time",on:false}]};
 if(["landing","brief","deploys","agreements","investment","simulator","settings"].indexOf(state.view)<0)state.view="landing";
 if(state.period!=="7"&&state.period!=="28")state.period="28";
@@ -511,11 +558,11 @@ function briefHTML(){
  var bars=x.bars.map(function(b){var mx=Math.max.apply(null,x.bars.map(function(y){return y[1]}));
    return '<div class="col"><span class="bv" data-val="'+b[1]+'">'+b[1]+'</span><div class="fill" data-h="'+Math.round(b[1]/mx*78)+'" style="height:'+Math.round(b[1]/mx*78)+'px"></div><span class="bl">'+b[0]+'</span></div>'}).join("");
  var stageBtns=STAGES.map(function(s,i){
-   return '<button data-stage="'+i+'" class="'+(state.stage===i?"sel":"dim")+'" style="background:'+s.color+';width:'+(x.stages[i]/total*100)+'%" aria-label="'+s.name+', '+x.stages[i]+' hours"></button>'}).join("");
+   return '<button data-stage="'+i+'" class="'+(state.stage===i?"sel":"dim")+'" style="background:'+s.color+';width:'+(x.stages[i]/total*100)+'%" aria-pressed="'+(state.stage===i)+'" aria-label="'+s.name+', '+x.stages[i]+' hours'+(state.stage===i?', selected':'')+'"></button>'}).join("");
  var sp=pcts(x.stages);
  var stageCells=STAGES.map(function(s,i){
-   return '<button class="stagecell '+(state.stage===i?"sel":"")+'" data-stage="'+i+'"><span class="dot" style="background:'+s.color+'"></span><span class="sname">'+s.name+'</span>'+
-   '<div class="shours"><span class="num" data-val="'+x.stages[i].toFixed(1)+'">'+x.stages[i].toFixed(1)+'</span>h</div><div class="smeta">'+sp[i]+'% of lead time · '+x.stageDelta[i]+'</div></button>'}).join("");
+   return '<div class="stagecell '+(state.stage===i?"sel":"")+'" data-stage="'+i+'" title="Select '+s.name+' stage"><span class="dot" style="background:'+s.color+'"></span><span class="sname">'+s.name+'</span>'+
+   '<div class="shours"><span class="num" data-val="'+x.stages[i].toFixed(1)+'">'+x.stages[i].toFixed(1)+'</span>h</div><div class="smeta">'+sp[i]+'% of lead time · '+x.stageDelta[i]+'</div></div>'}).join("");
  var sel=STAGES[state.stage];
  return '<section class="view on" aria-label="Pulse Brief">'+
  '<p class="eyebrow">Pulse Brief · '+x.range+'</p>'+
@@ -554,7 +601,7 @@ function deploysHTML(){
  var body=SOURCE.kind==="csv"?'<div class="empty">Your CSV has weekly totals, not deploy-level rows — so there is no deploy list to show. The Pulse Brief, agreements and investment views all derive from your rows.</div>'
   :rows.length?rows.map(function(o){var r=o.r,open=state.openDeploy===o.i;
    return '<button class="drow'+(open?" open":"")+'" data-deploy="'+o.i+'" aria-expanded="'+open+'">'+
-   '<span class="svc">'+r.svc+'<span>'+r.title+'</span></span>'+
+   '<span class="svc">'+r.svc+'<span title="'+r.title.replace(/"/g,"&quot;")+'">'+r.title+'</span></span>'+
    '<span class="cell meta"><span class="mono">'+r.pr+'</span><span>'+r.when+'</span><span>lead '+r.lead+'</span></span>'+
    '<span class="stcell"><span class="status '+(r.st==="failed"?"st-missed":"st-met")+'"><i></i>'+(r.st==="failed"?"Failed · rolled back":"Clean")+'</span></span>'+
    '<svg class="ic chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'+
@@ -571,8 +618,8 @@ function deploysHTML(){
  '<button data-dfilter="all" class="'+(state.deployFilter==="all"?"on":"")+'">All 12 recent</button>'+
  '<button data-dfilter="failed" class="'+(state.deployFilter==="failed"?"on":"")+'">Failed '+failedRecent+'</button>'+
  '<button data-dfilter="clean" class="'+(state.deployFilter==="clean"?"on":"")+'">Clean '+(12-failedRecent)+'</button></div>'+
- '<select class="textin" id="svcSel" aria-label="Filter by service">'+svcs.map(function(s){return '<option value="'+s+'"'+(state.deploySvc===s?" selected":"")+'>'+(s==="all"?"All services":s)+'</option>'}).join("")+'</select>'+
- '<span class="grow"></span><input class="textin" id="deploySearch" type="search" placeholder="Search title or PR…" value="'+state.deployQ.replace(/"/g,"&quot;")+'" aria-label="Search deploys"></div>'+
+ '<div class="field"><label for="svcSel">Service</label><select class="textin" id="svcSel">'+svcs.map(function(s){return '<option value="'+s+'"'+(state.deploySvc===s?" selected":"")+'>'+(s==="all"?"All services":s)+'</option>'}).join("")+'</select></div>'+
+ '<div class="field growfield"><label for="deploySearch">Search deploys</label><input class="textin" id="deploySearch" type="search" placeholder="Title or PR number…" value="'+state.deployQ.replace(/"/g,"&quot;")+'"></div></div>'+
  '<p class="tiny">Showing the 12 most recent of '+x.deploys+' deploys. Select a row for detail.</p>'+
  '<div class="dtable"><div class="dhead"><span>Service</span><span>PR · when · lead</span><span>Outcome</span><span></span></div>'+body+'</div></section>';
 }
@@ -691,6 +738,8 @@ function renderNav(){
 function render(opts){
  opts=opts||{};
  var ae=document.activeElement,focusId=ae&&ae.id?ae.id:null,
+  focusStage=ae&&ae.getAttribute&&ae.getAttribute("data-stage"),
+  focusInv=ae&&ae.getAttribute&&ae.getAttribute("data-inv"),
   caret=ae&&typeof ae.selectionStart==="number"?ae.selectionStart:null,
   scrollY=window.scrollY;
  $("#app").innerHTML=VIEWS[state.view]();
@@ -701,6 +750,10 @@ function render(opts){
  $("#crumb").textContent=TITLES[state.view];
  $("#wsSub").textContent=SOURCE.kind==="csv"?("Your CSV · "+SOURCE.file):"Sample data · 12 engineers";
  saveState();renderNav();bindView();bindExtra();
+ if(!focusId&&(focusStage!==null&&focusStage!==undefined||focusInv!==null&&focusInv!==undefined)){
+  var sel=focusStage!==null&&focusStage!==undefined?'.stagebar [data-stage="'+focusStage+'"]':'.invbar [data-inv="'+focusInv+'"]';
+  var fb=$(sel);if(fb)fb.focus({preventScroll:true});
+ }
  if(focusId&&document.activeElement!==document.getElementById(focusId)){
   var nf=document.getElementById(focusId);
   if(nf){nf.focus({preventScroll:true});
@@ -710,9 +763,19 @@ function render(opts){
 }
 function go(view){
  if(view==="deploys-failed"){state.deployFilter="failed";view="deploys"}
+ var toCsv=view==="settings-csv";if(toCsv)view="settings";
+ var wasNav=document.body.classList.contains("navopen");
  state.view=view;document.body.classList.remove("navopen");
+ $("#menubtn").setAttribute("aria-expanded","false");
  render({enter:true,growBars:view==="brief"});
- window.scrollTo({top:0,behavior:"smooth"});
+ if(toCsv){
+  var sec=$("#csvSection"),head=$("#csvHeading");
+  if(sec)sec.scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"start"});
+  if(head)head.focus({preventScroll:true});
+ }else{
+  window.scrollTo({top:0,behavior:reducedMotion()?"auto":"smooth"});
+  if(wasNav){var h1=$("#app h1");if(h1){h1.setAttribute("tabindex","-1");h1.focus({preventScroll:true})}}
+ }
 }
 function bindView(){
  $$("[data-go]").forEach(function(b){b.addEventListener("click",function(){go(b.getAttribute("data-go"))})});
@@ -756,12 +819,21 @@ function toggleTheme(){setTheme(document.documentElement.getAttribute("data-them
 $("#themebtn").addEventListener("click",toggleTheme);
 $("#themebtn2").addEventListener("click",toggleTheme);
 $("#collapsebtn").addEventListener("click",function(){document.body.classList.toggle("collapsed");store.set("collapsed",document.body.classList.contains("collapsed"))});
-function closeNav(){if(!document.body.classList.contains("navopen"))return;
+function openNav(){
+ document.body.classList.add("navopen");
+ $("#menubtn").setAttribute("aria-expanded","true");
+ var c=$("#closeNavBtn");if(c)c.focus();
+}
+function closeNav(returnFocus){
+ if(!document.body.classList.contains("navopen"))return;
+ $("#menubtn").setAttribute("aria-expanded","false");
+ if(returnFocus!==false)$("#menubtn").focus();
  if(reducedMotion()){document.body.classList.remove("navopen");return}
  document.body.classList.add("navclosing");
  setTimeout(function(){document.body.classList.remove("navopen","navclosing")},125)}
-$("#menubtn").addEventListener("click",function(){document.body.classList.contains("navopen")?closeNav():document.body.classList.add("navopen")});
-$("#scrim").addEventListener("click",closeNav);
+$("#menubtn").addEventListener("click",function(){document.body.classList.contains("navopen")?closeNav():openNav()});
+$("#closeNavBtn").addEventListener("click",function(){closeNav()});
+$("#scrim").addEventListener("click",function(){closeNav()});
 $$("[data-period]").forEach(function(b){b.addEventListener("click",function(){
  var cap=captureMotion();
  state.period=b.getAttribute("data-period");
@@ -775,7 +847,7 @@ var COMMANDS=NAV.map(function(n){return{label:n.label,hint:"View · "+n.key,run:
  {label:"Collapse or expand sidebar",hint:"Layout",run:function(){document.body.classList.toggle("collapsed")}},
  {label:"Last 7 days",hint:"Period",run:function(){$('[data-period="7"]').click()}},
  {label:"Last 28 days",hint:"Period",run:function(){$('[data-period="28"]').click()}},
- {label:"Import your CSV",hint:"Settings · stays in browser",run:function(){go("settings")}},
+ {label:"Import your CSV",hint:"Settings · stays in browser",run:function(){go("settings-csv")}},
  {label:"Copy Pulse Brief as markdown",hint:"Export",run:exportBrief}
 ]);
 var palSel=0,palItems=COMMANDS;
@@ -804,6 +876,16 @@ document.addEventListener("keydown",function(e){
  var typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#palette").classList.contains("open")?closePal():openPal();return}
  if(e.key==="Escape"){closePal();closeNav();return}
+ if(e.key==="Tab"&&document.body.classList.contains("navopen")){
+  var items=$$("#sidebar button").filter(function(el){return el.offsetParent!==null});
+  if(items.length){
+   var first=items[0],last=items[items.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+   else if(items.indexOf(document.activeElement)<0){e.preventDefault();first.focus()}
+  }
+  return;
+ }
  if(typing||e.metaKey||e.ctrlKey||e.altKey)return;
  var nav=NAV.filter(function(n){return n.key===e.key})[0];
  if(nav)go(nav.id);
@@ -849,7 +931,7 @@ function alertsHTML(){
 }
 function landingHTML(){
  var x=d(),total=x.stages.reduce(function(a,b){return a+b},0);
- if(state.demoPickup===null)state.demoPickup=x.agree.pickup;
+ if(state.demoPickup===null||state.demoPickupFor!==state.period){state.demoPickup=x.agree.pickup;state.demoPickupFor=state.period}
  var demo=Math.max(1,Math.min(16,state.demoPickup));
  var newLead=total-x.stages[1]+demo,sp=pcts([x.stages[0],demo,x.stages[2],x.stages[3]]);
  var widths=[x.stages[0],demo,x.stages[2],x.stages[3]].map(function(v){return v/newLead*100});
@@ -859,16 +941,16 @@ function landingHTML(){
  '<h1>Find the <span class="hl">wait</span> in your delivery flow.</h1>'+
  '<p class="sub">Most teams do not have a coding-speed problem. They have a queue nobody named. Flow Pulse reads your deploys and pull requests, splits lead time by stage, and puts the bottleneck in the first sentence — with the evidence underneath it.</p>'+
  '<div class="heroacts"><button class="btn primary" data-go="brief">Open the Pulse Brief</button>'+
- '<button class="btn" data-go="settings">Import your CSV</button></div>'+
+ '<button class="btn" data-go="settings-csv">Import your CSV</button></div>'+
  '<p class="prov">'+provLine()+'</p></div>'+
  '<div class="demo"><h2>Try it: what if pickup wait changed?</h2>'+
  '<p class="hint" style="color:var(--muted);font-size:13.5px;margin-top:4px">Drag the median time a PR waits for its first review. Lead time below is this period’s stage split ('+x.range+') with only pickup changed — arithmetic, not a forecast.</p>'+
  '<div class="stagebar" role="group" aria-label="Lead time by stage, demo">'+bar+'</div>'+
  '<div class="stagegrid">'+STAGES.map(function(s,i){
    var h=i===1?demo:x.stages[i];
-   return '<button class="stagecell" data-stage="'+i+'"><span class="dot" style="background:'+s.color+'"></span><span class="sname">'+s.name+'</span><div class="shours">'+h.toFixed(1)+'h</div><div class="smeta">'+sp[i]+'% of lead time</div></button>'}).join("")+'</div>'+
+   return '<div class="stagecell" data-stage="'+i+'" title="Select '+s.name+' stage"><span class="dot" style="background:'+s.color+'"></span><span class="sname">'+s.name+'</span><div class="shours">'+h.toFixed(1)+'h</div><div class="smeta">'+sp[i]+'% of lead time</div></div>'}).join("")+'</div>'+
  '<label class="small muted" for="demoPickup" style="display:block;margin-top:20px;font-weight:600;color:var(--ink)">Median pickup wait: <span id="demoPickupVal">'+demo.toFixed(1)+'h</span></label>'+
- '<input type="range" id="demoPickup" min="1" max="16" step="0.5" value="'+demo+'" aria-label="Median pickup wait in hours">'+
+ '<input type="range" id="demoPickup" min="1" max="16" step="0.1" value="'+demo.toFixed(1)+'" aria-label="Median pickup wait in hours">'+
  '<div class="demoline"><div><b>'+total.toFixed(0)+'h → '+newLead.toFixed(0)+'h</b><span>median lead time, before → after</span></div>'+
  '<div><b>'+(newLead<total?"−":"+")+Math.abs(Math.round((newLead-total)/total*100))+'%</b><span>from pickup wait alone, nobody coding faster</span></div></div></div>'+
  '<div class="section"><h2>What it shows</h2><div class="featgrid">'+
@@ -909,7 +991,10 @@ function simulatorHTML(){
  var base=simBase(),moved=LEVERS.some(function(l){return state.sim[l.key]!==0});
  var sliders=LEVERS.map(function(l){var v=state.sim[l.key];
   return '<div class="sliderow"><div class="lab"><label for="sim-'+l.key+'">'+l.label+'</label><output id="out-'+l.key+'">'+(v>0?"+":"")+v+l.unit+'</output></div><p>'+l.help+'</p>'+
-  '<input type="range" id="sim-'+l.key+'" data-lever="'+l.key+'" min="'+l.min+'" max="'+l.max+'" step="'+l.step+'" value="'+v+'" aria-label="'+l.label+'"></div>'}).join("");
+  '<input type="range" id="sim-'+l.key+'" data-lever="'+l.key+'" min="'+l.min+'" max="'+l.max+'" step="'+l.step+'" value="'+v+'" aria-label="'+l.label+'">'+
+  '<div class="leverscale" aria-hidden="true"><span>'+l.min+l.unit+'</span>'+
+  (l.min<0?'<span class="zero" style="left:'+((0-l.min)/(l.max-l.min)*100)+'%">0</span>':"")+
+  '<span>+'+l.max+l.unit+'</span></div></div>'}).join("");
  return '<section class="view on"><div class="pagehead"><h1>Simulator</h1><p>Starts at this period’s baseline — every lever at zero, projection equal to today. Move one lever at a time and read the assumptions before quoting a number.</p></div>'+
  '<p class="prov">'+provLine()+'</p>'+
  '<div class="simgrid"><div><h2 style="font-size:17px;margin-top:26px">Levers</h2>'+sliders+
@@ -1080,7 +1165,7 @@ function restoreSample(){
  render();toast("Back to the labelled sample data");
 }
 function csvSectionHTML(){
- return '<div class="section"><h2>Your data (CSV)</h2><p class="hint">Weekly squad rows in, every view re-derived. Parsed and stored only in this browser — never uploaded. Clear it any time below.</p>'+
+ return '<div class="section" id="csvSection"><h2 id="csvHeading" tabindex="-1">Your data (CSV)</h2><p class="hint">Weekly squad rows in, every view re-derived. Parsed and stored only in this browser — never uploaded. Clear it any time below.</p>'+
  '<div class="csvbox" id="csvBox"><b>Drop a .csv here</b> or<br><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px">'+
  '<button class="btn primary" id="csvPick">Choose CSV file</button>'+
  '<button class="btn" id="csvSample">Load sample CSV</button>'+

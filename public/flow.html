@@ -17,7 +17,7 @@
 <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f7f6f2; --surface:#fffefa; --surface2:#efeee8; --ink:#191917; --muted:#65655e; --faint:#8a8a81;
+  --bg:#f7f6f2; --surface:#fffefa; --surface2:#efeee8; --ink:#191917; --muted:#65655e; --faint:#6f6f66;
   --line:#e3e1d8; --line2:#d4d2c7; --accent:#0e6b5c; --accent-ink:#fff; --amber:#b45309; --amber-bg:#fdf3e3;
   --red:#b3261e; --red-bg:#fbeae8; --green:#2e7d46; --green-bg:#e9f4ec;
   --c-coding:#5d7d9c; --c-pickup:#d97706; --c-review:#0e7a67; --c-deploy:#4c7a57;
@@ -26,7 +26,7 @@
   color-scheme:light;
 }
 [data-theme="dark"]{
-  --bg:#000; --surface:#0b0b0b; --surface2:#161616; --ink:#f2f2ee; --muted:#a3a39b; --faint:#74746c;
+  --bg:#000; --surface:#0b0b0b; --surface2:#161616; --ink:#f2f2ee; --muted:#a3a39b; --faint:#8a8a81;
   --line:#232320; --line2:#33332e; --accent:#2ea88f; --accent-ink:#04120e; --amber:#e8a13c; --amber-bg:#241a08;
   --red:#f08a82; --red-bg:#2a100e; --green:#7cc793; --green-bg:#0d2113;
   --c-coding:#7ea3c4; --c-pickup:#e89a2e; --c-review:#2ea88f; --c-deploy:#7ab086;
@@ -458,7 +458,7 @@ body.collapsed #collapsebtn .ic{transform:rotate(180deg)}
     <label class="pallabel" for="palInput">Search commands</label>
     <input id="palInput" type="text" placeholder="Jump to a view, or run a command…" autocomplete="off">
     <div class="pallist" id="palList"></div>
-    <div class="palfoot"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span><span><kbd>1</kbd>–<kbd>7</kbd> switch views</span></div>
+    <div class="palfoot"><span id="palNavHint"><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span id="palOpenHint"><kbd>↵</kbd> open highlighted</span><span><kbd>esc</kbd> close</span><span><kbd>1</kbd>–<kbd>7</kbd> switch views</span></div>
   </div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -538,6 +538,7 @@ var NAV=[
  {id:"settings",label:"Settings",key:"7",icon:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>'}
 ];
 function icon(p){return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'}
+function hideToast(){var t=$("#toast");clearTimeout(t._h);t.classList.remove("show")}
 function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2600)}
 function d(){return DATA[state.period]}
 function pcts(arr){var t=arr.reduce(function(a,b){return a+b},0),raw=arr.map(function(v){return v/t*100}),
@@ -565,17 +566,17 @@ function briefHTML(){
    '<div class="shours"><span class="num" data-val="'+x.stages[i].toFixed(1)+'">'+x.stages[i].toFixed(1)+'</span>h</div><div class="smeta">'+sp[i]+'% of lead time · '+x.stageDelta[i]+'</div></div>'}).join("");
  var sel=STAGES[state.stage];
  return '<section class="view on" aria-label="Pulse Brief">'+
- '<p class="eyebrow">Pulse Brief · '+x.range+'</p>'+
+ '<p class="eyebrow">Pulse Brief · Last '+state.period+' days · '+x.range+' · '+(SOURCE.kind==="csv"?"Your CSV":"Sample data")+'</p>'+
  '<h1 class="lede">Review pickup is the constraint: PRs wait a median <span class="hl">'+x.agree.pickup.toFixed(1)+' hours</span> for a first review, while coding and deploy keep getting faster.</h1>'+
  '<p class="sub">Everything else in the system is moving the right way. If pickup wait returned to where it was two periods ago, lead time would drop by roughly a quarter without anyone writing code faster.</p>'+
  '<p class="prov">'+provLine()+'</p>'+
  '<div class="metrics">'+
  metricHTML("Deploy frequency",x.freq,"/ day","Elite","st-elite",x.freqTrend+" ↑","up-good",x.freqCause)+
- metricHTML("Lead time for changes",x.lead,"hours","High","st-high",x.leadTrend+" ↓","up-good",x.leadCause)+
+ metricHTML("Lead time for changes",total.toFixed(1),"hours","High","st-high",x.leadTrend+" ↓","up-good",x.leadCause)+
  metricHTML("Change failure rate",x.cfr,"%","High","st-high",x.cfrTrend+" ↑","down-bad",x.cfrCause)+
  metricHTML("Failed deploy recovery",x.rec,"min","Elite","st-elite",x.recTrend+" ↓","up-good",x.recCause)+
  '</div>'+
- '<div class="section"><h2>Where lead time goes</h2><p class="hint">Median '+total.toFixed(0)+' hours from first commit to production, split by stage. Select a stage for detail.</p>'+
+ '<div class="section"><h2>Where lead time goes</h2><p class="hint">Median '+total.toFixed(1)+' hours from first commit to production, split by stage. Select a stage for detail.</p>'+
  '<div class="stagebar" role="group" aria-label="Cycle time by stage">'+stageBtns+'</div>'+
  '<div class="stagegrid">'+stageCells+'</div>'+
  '<div class="stagedetail"><span class="bar" style="background:'+sel.color+'"></span><p><b>'+sel.name+' — '+x.stages[state.stage].toFixed(1)+'h median.</b> <span class="muted">'+sel.desc+'</span></p></div></div>'+
@@ -620,7 +621,7 @@ function deploysHTML(){
  '<button data-dfilter="clean" class="'+(state.deployFilter==="clean"?"on":"")+'">Clean '+(12-failedRecent)+'</button></div>'+
  '<div class="field"><label for="svcSel">Service</label><select class="textin" id="svcSel">'+svcs.map(function(s){return '<option value="'+s+'"'+(state.deploySvc===s?" selected":"")+'>'+(s==="all"?"All services":s)+'</option>'}).join("")+'</select></div>'+
  '<div class="field growfield"><label for="deploySearch">Search deploys</label><input class="textin" id="deploySearch" type="search" placeholder="Title or PR number…" value="'+state.deployQ.replace(/"/g,"&quot;")+'"></div></div>'+
- '<p class="tiny">Showing the 12 most recent of '+x.deploys+' deploys. Select a row for detail.</p>'+
+ '<p class="tiny">'+(SOURCE.kind==="csv"?"Deploy-level rows are not in your CSV.":rows.length===0?"No deploys match these filters.":(state.deployFilter!=="all"||state.deploySvc!=="all"||state.deployQ)?"Showing "+rows.length+" of the 12 most recent deploys ("+x.deploys+" in the period) matching these filters. Select a row for detail.":"Showing the 12 most recent of "+x.deploys+" deploys. Select a row for detail.")+'</p>'+
  '<div class="dtable"><div class="dhead"><span>Service</span><span>PR · when · lead</span><span>Outcome</span><span></span></div>'+body+'</div></section>';
 }
 function agreeRow(id,title,desc,cur,curLbl,within,unit,step,min,max,invert){
@@ -659,7 +660,7 @@ function investmentHTML(){
    '<span class="num">'+pct+'%</span><span class="rng">'+x.inv[i]+' PRs</span><span class="rng hide-m">target '+c.range+'</span>'+
    '<span>'+invStatus(i,pct)+'</span></button>'}).join("");
  var sel=INV[state.inv];
- return '<section class="view on"><div class="pagehead"><h1>Investment balance</h1><p>Where merged work actually went, by PR count — '+total+' PRs in '+x.range+'. Balance is a steering signal, not a quota: the question is whether the mix matches intent.</p></div>'+
+ return '<section class="view on"><div class="pagehead"><h1>Investment balance</h1><p>Where merged work actually went, by PR count — '+total+' PRs · Last '+state.period+' days ('+x.range+') · '+(SOURCE.kind==="csv"?"Your CSV":"Sample data")+'. Balance is a steering signal, not a quota: the question is whether the mix matches intent.</p></div>'+
  '<div class="section" style="margin-top:30px"><div class="invbar" role="group" aria-label="Investment by category">'+segs+'</div>'+
  '<div class="invrows">'+rows+'</div>'+
  '<div class="stagedetail"><span class="bar" style="background:'+sel.color+'"></span><p><b>'+sel.name+' — '+ip[state.inv]+'% ('+x.inv[state.inv]+' of '+total+' PRs), target '+sel.range+'.</b> <span class="muted">'+sel.desc+'</span></p></div></div>'+
@@ -765,6 +766,7 @@ function go(view){
  if(view==="deploys-failed"){state.deployFilter="failed";view="deploys"}
  var toCsv=view==="settings-csv";if(toCsv)view="settings";
  var wasNav=document.body.classList.contains("navopen");
+ if(view!==state.view)hideToast();
  state.view=view;document.body.classList.remove("navopen");
  $("#menubtn").setAttribute("aria-expanded","false");
  render({enter:true,growBars:view==="brief"});
@@ -858,10 +860,15 @@ function closePal(){var p=$("#palette");if(!p.classList.contains("open"))return;
 function filterPal(q){
  palItems=COMMANDS.filter(function(c){return c.label.toLowerCase().indexOf(q.toLowerCase())>=0});
  palSel=0;
+ var cur=(NAV.filter(function(n){return n.id===state.view})[0]||{}).label;
  $("#palList").innerHTML=palItems.length?palItems.map(function(c,i){
-  return '<button class="palitem'+(i===palSel?" sel":"")+'" data-pal="'+i+'"><span class="grow">'+c.label+'</span><span class="tiny">'+c.hint+'</span></button>'}).join("")
-  :'<div class="empty" style="padding:26px 0">No matching command.</div>';
+  var isCur=c.label===cur;
+  return '<button class="palitem'+(i===palSel?" sel":"")+'" data-pal="'+i+'"'+(isCur?' aria-current="page"':'')+'><span class="grow">'+c.label+'</span><span class="tiny">'+(isCur?"Current view · ":'' )+c.hint+'</span></button>'}).join("")
+  :'<div class="empty" style="padding:26px 0">No matches for \u201c'+esc(q)+'\u201d. <button class="btn" id="palClear" style="margin-left:8px">Clear search</button></div>';
+ $("#palNavHint").style.display=palItems.length?"":"none";
+ $("#palOpenHint").style.display=palItems.length?"":"none";
  $$("#palList [data-pal]").forEach(function(b){b.addEventListener("click",function(){closePal();palItems[+b.getAttribute("data-pal")].run()})});
+ var pc=$("#palClear");if(pc)pc.addEventListener("click",function(){$("#palInput").value="";filterPal("");$("#palInput").focus()});
 }
 $("#searchbtn").addEventListener("click",openPal);
 $("#palette").addEventListener("click",function(e){if(e.target===this)closePal()});
@@ -1128,7 +1135,7 @@ function csvPeriod(rows,weeks,nWeeks,label){
   deploys:cur.deploys,clean:cur.clean,failed:cur.failed,
   freq:cur.freq.toFixed(1),freqTrend:pctTrend(cur.freq,prev&&prev.freq),
   freqCause:cur.deploys+" deploys over "+cur.weeks.length+" week(s)"+(prev?", vs "+prev.deploys+" before.":"."),
-  lead:cur.lead.toFixed(0),leadTrend:pctTrend(cur.lead,prev&&prev.lead),
+  lead:cur.lead.toFixed(1),leadTrend:pctTrend(cur.lead,prev&&prev.lead),
   leadCause:"Deploy-weighted lead time from your rows. Pickup wait is "+cur.stages[1].toFixed(1)+"h of it.",
   cfr:cur.cfr.toFixed(1),cfrTrend:prev?((cur.cfr-prev.cfr>=0?"+":"−")+Math.abs(cur.cfr-prev.cfr).toFixed(1)+" pts"):"—",
   cfrCause:cur.failed+" of "+cur.deploys+" deploys failed in your rows.",
@@ -1183,7 +1190,7 @@ function exportBrief(){
  var md="# Flow Pulse — Pulse Brief ("+x.range+")\n\n"+
   "Review pickup wait: median "+x.agree.pickup.toFixed(1)+"h for a first review.\n\n"+
   "- Deploy frequency: "+x.freq+"/day ("+x.freqTrend+" vs "+x.prev+")\n"+
-  "- Lead time: "+x.lead+"h ("+x.leadTrend+")\n"+
+  "- Lead time: "+d().stages.reduce(function(a,b){return a+b},0).toFixed(1)+"h ("+x.leadTrend+")\n"+
   "- Change failure rate: "+x.cfr+"% ("+x.failed+" of "+x.deploys+" deploys)\n"+
   "- Failed deploy recovery: "+x.rec+" min\n"+
   "- Stage split (h): coding "+x.stages[0]+", pickup "+x.stages[1]+", review "+x.stages[2]+", deploy "+x.stages[3]+"\n"+
